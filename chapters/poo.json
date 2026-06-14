@@ -1,0 +1,239 @@
+{
+  "id": "poo",
+  "tag": "Programmation",
+  "title": "Programmation orientée objet",
+  "intro": "La programmation orientée objet (POO) est un paradigme qui consiste à regrouper, dans une même entité appelée <b>objet</b>, des <b>données</b> (les attributs) et des <b>traitements</b> qui agissent sur ces données (les méthodes). En Python, on décrit un type d'objets grâce à une <b>classe</b>, qui sert de modèle. À partir de cette classe, on crée des <b>instances</b> (les objets concrets). Ce chapitre couvre le vocabulaire exact attendu au bac, la définition d'une classe, le constructeur, le rôle de self, et la notion d'encapsulation.",
+  "objectifs": [
+    "Connaître et employer le vocabulaire exact : classe, objet (instance), attribut, méthode.",
+    "Définir une classe en Python avec le mot-clé <code>class</code> et un constructeur <code>__init__</code>.",
+    "Comprendre le rôle de <code>self</code> et instancier un objet (créer une instance).",
+    "Distinguer attribut et méthode, et distinguer la classe (le modèle) de l'instance (l'objet créé).",
+    "Écrire et utiliser la méthode spéciale <code>__str__</code> pour l'affichage d'un objet.",
+    "Comprendre la notion d'encapsulation (regrouper données et traitements, contrôler l'accès)."
+  ],
+  "cours": [
+    {
+      "t": "Classe, objet, attribut, méthode",
+      "d": "Une <b>classe</b> est un modèle (un plan de construction) qui décrit une catégorie d'objets. Un <b>objet</b>, aussi appelé <b>instance</b>, est un exemplaire concret créé à partir d'une classe. Un <b>attribut</b> est une variable attachée à un objet (sa donnée, son état). Une <b>méthode</b> est une fonction définie dans la classe qui agit sur l'objet (son comportement). Exemple : la classe <code>Point</code> est le modèle ; <code>p = Point(2, 3)</code> est un objet ; <code>x</code> et <code>y</code> sont des attributs ; <code>distance_origine()</code> est une méthode."
+    },
+    {
+      "t": "Définir une classe et le constructeur __init__",
+      "d": "On définit une classe avec le mot-clé <code>class</code> suivi du nom de la classe (par convention avec une majuscule). Le <b>constructeur</b> est la méthode spéciale <code>__init__(self, ...)</code> ; il est appelé automatiquement au moment de l'instanciation et sert à initialiser les <b>attributs d'instance</b>.<pre><code>class Point:\\n    def __init__(self, x, y):\\n        self.x = x\\n        self.y = y</code></pre>Ici <code>self.x</code> et <code>self.y</code> sont les attributs d'instance, créés à partir des paramètres <code>x</code> et <code>y</code>."
+    },
+    {
+      "t": "Le rôle de self",
+      "d": "<code>self</code> désigne l'<b>objet courant</b>, c'est-à-dire l'instance sur laquelle la méthode est appelée. Il doit être le <b>premier paramètre</b> de chaque méthode d'instance. Quand on écrit <code>p.distance_origine()</code>, Python passe automatiquement <code>p</code> comme valeur de <code>self</code> : on n'écrit donc pas l'objet entre les parenthèses. Pour accéder à un attribut ou appeler une autre méthode depuis l'intérieur de la classe, on écrit <code>self.attribut</code> ou <code>self.methode()</code>."
+    },
+    {
+      "t": "Instanciation et appel de méthode",
+      "d": "<b>Instancier</b>, c'est créer un objet en appelant la classe comme une fonction : <code>p = Point(2, 3)</code>. Cet appel déclenche <code>__init__</code>. On accède ensuite à un attribut avec <code>p.x</code> et on appelle une méthode avec <code>p.distance_origine()</code>.<pre><code>class Point:\\n    def __init__(self, x, y):\\n        self.x = x\\n        self.y = y\\n    def distance_origine(self):\\n        return (self.x ** 2 + self.y ** 2) ** 0.5\\n\\np = Point(3, 4)\\nprint(p.x)                    # 3\\nprint(p.distance_origine())   # 5.0</code></pre>"
+    },
+    {
+      "t": "Méthode spéciale __str__ et encapsulation",
+      "d": "La méthode spéciale <code>__str__(self)</code> renvoie une <b>chaîne de caractères</b> décrivant l'objet ; elle est utilisée automatiquement par <code>print()</code> et <code>str()</code>.<pre><code>class Point:\\n    def __init__(self, x, y):\\n        self.x = x\\n        self.y = y\\n    def __str__(self):\\n        return \\\"Point(\\\" + str(self.x) + \\\", \\\" + str(self.y) + \\\")\\\"\\n\\nprint(Point(1, 2))   # Point(1, 2)</code></pre>L'<b>encapsulation</b> consiste à regrouper dans l'objet ses données et les traitements associés, et à n'exposer que ce qui est utile, en passant par les méthodes plutôt qu'en manipulant directement les attributs. Cela protège l'état interne de l'objet et facilite la maintenance."
+    }
+  ],
+  "formulaireTitre": "Squelette et syntaxe d'une classe",
+  "formulaire": [
+    ["Définir une classe", "<code>class Point:</code>"],
+    ["Constructeur", "<code>def __init__(self, x, y):</code>"],
+    ["Créer un attribut d'instance", "<code>self.x = x</code>"],
+    ["Définir une méthode", "<code>def deplacer(self, dx):</code>"],
+    ["Instancier un objet", "<code>p = Point(2, 3)</code>"],
+    ["Lire un attribut", "<code>p.x</code>"],
+    ["Appeler une méthode", "<code>p.distance_origine()</code>"],
+    ["Affichage personnalisé", "<code>def __str__(self):</code> ... <code>return ...</code>"],
+    ["Premier paramètre obligatoire", "<code>self</code> (l'objet courant)"]
+  ],
+  "methodes": [
+    {
+      "t": "Écrire une classe complète",
+      "etapes": [
+        "Choisir un nom de classe avec une majuscule : <code>class Compte:</code>.",
+        "Définir le constructeur <code>def __init__(self, ...):</code> avec <code>self</code> en premier paramètre.",
+        "Initialiser chaque attribut d'instance avec <code>self.attribut = ...</code>.",
+        "Ajouter les méthodes, chacune ayant <code>self</code> comme premier paramètre.",
+        "Ajouter éventuellement <code>__str__(self)</code> pour un affichage lisible."
+      ]
+    },
+    {
+      "t": "Utiliser une classe (instancier et manipuler)",
+      "etapes": [
+        "Créer un objet en appelant la classe : <code>c = Compte(\\\"Théo\\\", 100)</code>.",
+        "Accéder à un attribut : <code>c.solde</code>.",
+        "Appeler une méthode (sans repasser l'objet) : <code>c.deposer(50)</code>.",
+        "Afficher l'objet avec <code>print(c)</code> si <code>__str__</code> est définie."
+      ]
+    },
+    {
+      "t": "Repérer attribut ou méthode",
+      "etapes": [
+        "Un attribut stocke une donnée : on y accède sans parenthèses (<code>c.solde</code>).",
+        "Une méthode est un traitement : on l'appelle avec des parenthèses (<code>c.deposer(50)</code>).",
+        "Dans la classe, un attribut s'écrit <code>self.solde</code> et une méthode <code>def deposer(self, ...):</code>."
+      ]
+    }
+  ],
+  "annales": [
+    {
+      "y": 2024,
+      "s": "Définir une classe Pile (POO) avec ses méthodes empiler, depiler et est_vide, puis l'utiliser comme structure de données.",
+      "loc": "Métropole"
+    },
+    {
+      "y": 2023,
+      "s": "Compléter une classe modélisant une file ou une carte : écrire le constructeur __init__, initialiser les attributs et coder une méthode.",
+      "loc": "Métropole"
+    },
+    {
+      "y": 2022,
+      "s": "Implémenter une structure de données (pile/file) sous forme de classe Python : identifier attributs et méthodes, écrire __init__.",
+      "loc": "Centres étrangers"
+    }
+  ],
+  "piege": "Le piège n°1 est d'oublier <code>self</code> en premier paramètre des méthodes : sans lui, l'appel <code>p.methode()</code> provoque une erreur. Pièges fréquents aussi : confondre la <b>classe</b> (le modèle) et l'<b>instance</b> (l'objet créé) ; confondre un <b>attribut</b> (donnée, sans parenthèses) et une <b>méthode</b> (traitement, avec parenthèses) ; oublier d'initialiser un attribut dans <code>__init__</code> ; et croire qu'on peut utiliser un objet sans l'avoir instancié (c'est l'instanciation <code>p = Point(2, 3)</code> qui appelle <code>__init__</code>).",
+  "qcm": [
+    {
+      "q": "Comment s'appelle un exemplaire concret créé à partir d'une classe ?",
+      "opts": ["Un attribut", "Une instance", "Une méthode", "Un constructeur"],
+      "ok": 1,
+      "why": "Un exemplaire concret d'une classe est appelé une instance (ou objet). La classe n'est que le modèle."
+    },
+    {
+      "q": "Quel mot-clé permet de définir une classe en Python ?",
+      "opts": ["<code>def</code>", "<code>object</code>", "<code>class</code>", "<code>new</code>"],
+      "ok": 2,
+      "why": "On définit une classe avec le mot-clé <code>class</code>. <code>def</code> sert pour les fonctions et méthodes."
+    },
+    {
+      "q": "Quel est le nom de la méthode appelée automatiquement lors de l'instanciation (le constructeur) ?",
+      "opts": ["<code>__init__</code>", "<code>__str__</code>", "<code>__new__</code>", "<code>__main__</code>"],
+      "ok": 0,
+      "why": "Le constructeur est <code>__init__(self, ...)</code> ; il initialise les attributs d'instance dès la création de l'objet."
+    },
+    {
+      "q": "Que désigne <code>self</code> dans une méthode ?",
+      "opts": ["La classe elle-même", "L'objet (l'instance) sur lequel la méthode est appelée", "Le module courant", "Un attribut nommé self"],
+      "ok": 1,
+      "why": "<code>self</code> désigne l'objet courant, c'est-à-dire l'instance sur laquelle la méthode est appelée."
+    },
+    {
+      "q": "Soit la classe <code>Point</code> avec <code>__init__(self, x, y)</code>. Comment crée-t-on un objet ?",
+      "opts": ["<code>Point.x = 2</code>", "<code>p = Point(2, 3)</code>", "<code>p = new Point(2, 3)</code>", "<code>p = Point.__init__(2, 3)</code>"],
+      "ok": 1,
+      "why": "On instancie en appelant la classe comme une fonction : <code>p = Point(2, 3)</code>. Cet appel déclenche <code>__init__</code>."
+    },
+    {
+      "q": "Dans <code>def __init__(self, x, y):</code>, que sont <code>x</code> et <code>y</code> ?",
+      "opts": ["Des méthodes", "Des classes", "Des paramètres du constructeur", "Des instances"],
+      "ok": 2,
+      "why": "<code>x</code> et <code>y</code> sont les paramètres du constructeur, utilisés pour initialiser les attributs d'instance <code>self.x</code> et <code>self.y</code>."
+    },
+    {
+      "q": "Comment appelle-t-on une méthode <code>distance()</code> sur un objet <code>p</code> ?",
+      "opts": ["<code>distance(p)</code>", "<code>p.distance</code>", "<code>p.distance()</code>", "<code>Point.distance</code>"],
+      "ok": 2,
+      "why": "On appelle une méthode avec la notation pointée et des parenthèses : <code>p.distance()</code>. Python passe automatiquement <code>p</code> comme <code>self</code>."
+    },
+    {
+      "q": "Quelle méthode spéciale est utilisée par <code>print(p)</code> pour afficher un objet ?",
+      "opts": ["<code>__print__</code>", "<code>__repr__</code>", "<code>__str__</code>", "<code>__show__</code>"],
+      "ok": 2,
+      "why": "<code>print()</code> utilise la méthode <code>__str__(self)</code>, qui doit renvoyer une chaîne de caractères décrivant l'objet."
+    },
+    {
+      "q": "Quelle est la différence entre un attribut et une méthode ?",
+      "opts": ["Un attribut est une donnée de l'objet, une méthode est un traitement", "Un attribut a des parenthèses, une méthode non", "Il n'y a aucune différence", "Une méthode stocke une valeur, un attribut s'exécute"],
+      "ok": 0,
+      "why": "Un attribut stocke une donnée (l'état de l'objet) ; une méthode est une fonction qui agit sur l'objet (son comportement) et s'appelle avec des parenthèses."
+    },
+    {
+      "q": "À l'intérieur d'une méthode, comment accède-t-on à l'attribut <code>solde</code> de l'objet courant ?",
+      "opts": ["<code>solde</code>", "<code>this.solde</code>", "<code>self.solde</code>", "<code>Compte.solde</code>"],
+      "ok": 2,
+      "why": "Depuis l'intérieur de la classe, on accède à un attribut d'instance avec <code>self.solde</code>. Python n'utilise pas <code>this</code>."
+    },
+    {
+      "q": "En quoi consiste l'encapsulation ?",
+      "opts": ["À copier une classe dans une autre", "À regrouper données et traitements dans l'objet et contrôler l'accès aux données", "À exécuter plusieurs objets en parallèle", "À supprimer les attributs inutiles"],
+      "ok": 1,
+      "why": "L'encapsulation regroupe dans l'objet ses données et les traitements associés, et privilégie l'accès via les méthodes pour protéger l'état interne."
+    },
+    {
+      "q": "Que se passe-t-il si on oublie <code>self</code> dans la définition d'une méthode d'instance ?",
+      "opts": ["Rien, c'est optionnel", "L'appel de la méthode sur un objet provoque une erreur", "La classe ne peut pas être définie", "L'objet devient une classe"],
+      "ok": 1,
+      "why": "Sans <code>self</code> en premier paramètre, l'objet passé automatiquement par Python n'a pas de paramètre où aller : l'appel <code>p.methode()</code> lève une erreur d'arguments."
+    }
+  ],
+  "flash": [
+    {"front": "Qu'est-ce qu'une classe ?", "back": "Un modèle (plan) qui décrit une catégorie d'objets : ses attributs et ses méthodes."},
+    {"front": "Qu'est-ce qu'un objet (ou instance) ?", "back": "Un exemplaire concret créé à partir d'une classe, possédant ses propres valeurs d'attributs."},
+    {"front": "Qu'est-ce qu'un attribut ?", "back": "Une variable attachée à un objet : elle stocke une donnée (l'état de l'objet)."},
+    {"front": "Qu'est-ce qu'une méthode ?", "back": "Une fonction définie dans une classe qui agit sur l'objet (son comportement)."},
+    {"front": "À quoi sert <code>__init__</code> ?", "back": "C'est le constructeur : appelé à l'instanciation, il initialise les attributs d'instance."},
+    {"front": "Que désigne <code>self</code> ?", "back": "L'objet courant : l'instance sur laquelle la méthode est appelée. C'est le 1er paramètre de chaque méthode."},
+    {"front": "Comment instancier un objet de la classe <code>Point</code> ?", "back": "<code>p = Point(2, 3)</code> — on appelle la classe comme une fonction, ce qui déclenche <code>__init__</code>."},
+    {"front": "Comment appeler la méthode <code>aire()</code> sur un objet <code>r</code> ?", "back": "<code>r.aire()</code> — notation pointée avec parenthèses ; <code>r</code> est passé comme <code>self</code>."},
+    {"front": "À quoi sert <code>__str__</code> ?", "back": "À renvoyer une chaîne décrivant l'objet ; utilisée automatiquement par <code>print()</code> et <code>str()</code>."},
+    {"front": "Comment créer un attribut d'instance dans le constructeur ?", "back": "<code>self.nom = valeur</code> à l'intérieur de <code>__init__</code>."},
+    {"front": "Qu'est-ce que l'encapsulation ?", "back": "Regrouper dans l'objet ses données et ses traitements, et contrôler l'accès aux données via les méthodes."},
+    {"front": "Différence attribut / méthode à l'usage ?", "back": "Attribut : <code>obj.x</code> (sans parenthèses). Méthode : <code>obj.f()</code> (avec parenthèses)."}
+  ],
+  "vraifaux": [
+    {"q": "Une classe et une instance sont la même chose.", "v": false, "why": "La classe est le modèle ; l'instance est un objet concret créé à partir de ce modèle. On peut créer plusieurs instances d'une même classe."},
+    {"q": "Le constructeur d'une classe Python s'appelle <code>__init__</code>.", "v": true, "why": "<code>__init__(self, ...)</code> est le constructeur ; il est appelé automatiquement lors de l'instanciation pour initialiser les attributs."},
+    {"q": "Le premier paramètre d'une méthode d'instance doit être <code>self</code>.", "v": true, "why": "Par convention et fonctionnement de Python, <code>self</code> (l'objet courant) est le premier paramètre de toute méthode d'instance."},
+    {"q": "On peut utiliser un objet sans jamais l'instancier.", "v": false, "why": "Il faut d'abord créer l'objet, par exemple <code>p = Point(2, 3)</code> ; c'est l'instanciation qui appelle <code>__init__</code>."},
+    {"q": "Un attribut s'appelle avec des parenthèses, comme <code>p.x()</code>.", "v": false, "why": "Un attribut s'utilise sans parenthèses : <code>p.x</code>. Les parenthèses servent à appeler une méthode."},
+    {"q": "<code>self</code> désigne la classe elle-même.", "v": false, "why": "<code>self</code> désigne l'instance (l'objet courant) sur laquelle la méthode est appelée, pas la classe."},
+    {"q": "La méthode <code>__str__</code> doit renvoyer une chaîne de caractères.", "v": true, "why": "<code>__str__(self)</code> renvoie une chaîne ; elle est utilisée par <code>print()</code> et <code>str()</code> pour afficher l'objet."},
+    {"q": "L'encapsulation consiste à regrouper données et traitements dans un même objet.", "v": true, "why": "C'est bien le principe : l'objet rassemble ses attributs (données) et ses méthodes (traitements), et l'accès aux données passe idéalement par les méthodes."},
+    {"q": "Deux instances d'une même classe partagent forcément les mêmes valeurs d'attributs.", "v": false, "why": "Chaque instance a ses propres valeurs d'attributs : <code>Point(1, 2)</code> et <code>Point(5, 9)</code> ont des coordonnées différentes."},
+    {"q": "Pour appeler une méthode sur un objet <code>p</code>, on écrit <code>p.methode()</code> sans repasser <code>p</code>.", "v": true, "why": "Python passe automatiquement <code>p</code> comme valeur de <code>self</code> ; on n'écrit donc pas l'objet entre les parenthèses."}
+  ],
+  "qmethode": [
+    {
+      "q": "Tu veux modéliser un compte bancaire avec un solde et des opérations (déposer, retirer). Quelle approche ?",
+      "opts": ["Définir une classe Compte avec un attribut solde et des méthodes deposer/retirer", "Utiliser une seule variable globale solde", "Créer une fonction par opération sans classe", "Mettre tout dans une liste"],
+      "ok": 0,
+      "why": "La POO est adaptée : une classe Compte regroupe la donnée (attribut solde) et les traitements (méthodes deposer/retirer) dans un même objet — c'est l'encapsulation."
+    },
+    {
+      "q": "Tu dois initialiser les attributs d'un objet au moment de sa création. Où écris-tu ce code ?",
+      "opts": ["Dans une méthode appelée à la main après création", "Dans le constructeur <code>__init__</code>", "En dehors de la classe", "Dans <code>__str__</code>"],
+      "ok": 1,
+      "why": "L'initialisation des attributs d'instance se fait dans le constructeur <code>__init__</code>, appelé automatiquement lors de l'instanciation."
+    },
+    {
+      "q": "Tu veux que <code>print(objet)</code> affiche une description lisible de l'objet. Que fais-tu ?",
+      "opts": ["Renommer la classe", "Définir une méthode <code>__str__(self)</code> qui renvoie une chaîne", "Ajouter un attribut texte", "Utiliser une fonction globale afficher()"],
+      "ok": 1,
+      "why": "Définir <code>__str__(self)</code> retournant une chaîne permet à <code>print()</code> et <code>str()</code> d'afficher automatiquement une description lisible de l'objet."
+    },
+    {
+      "q": "Dans une méthode de la classe, tu veux modifier l'attribut <code>solde</code> de l'objet courant. Comment l'écris-tu ?",
+      "opts": ["<code>solde = ...</code>", "<code>self.solde = ...</code>", "<code>Compte.solde = ...</code>", "<code>this.solde = ...</code>"],
+      "ok": 1,
+      "why": "Pour agir sur l'attribut de l'objet courant, on passe par <code>self</code> : <code>self.solde = ...</code>. Écrire <code>solde</code> seul créerait une variable locale sans effet sur l'objet."
+    },
+    {
+      "q": "Tu veux représenter plusieurs points distincts (chacun avec ses coordonnées). Quelle est la bonne démarche ?",
+      "opts": ["Créer plusieurs instances de la classe Point", "Créer plusieurs classes Point", "Réutiliser le même objet en changeant ses attributs à chaque fois", "Utiliser une seule variable"],
+      "ok": 0,
+      "why": "On crée plusieurs instances : <code>p1 = Point(1, 2)</code>, <code>p2 = Point(5, 9)</code>. Chaque instance possède ses propres valeurs d'attributs."
+    },
+    {
+      "q": "Tu lis du code et vois <code>p.taille</code> sans parenthèses, et <code>p.grandir()</code> avec parenthèses. Comment les identifies-tu ?",
+      "opts": ["Les deux sont des méthodes", "<code>taille</code> est un attribut, <code>grandir()</code> est une méthode", "Les deux sont des attributs", "<code>taille</code> est une classe"],
+      "ok": 1,
+      "why": "Sans parenthèses on accède à un attribut (donnée) : <code>p.taille</code> ; avec parenthèses on appelle une méthode (traitement) : <code>p.grandir()</code>."
+    },
+    {
+      "q": "Ta méthode lève une erreur car Python dit qu'elle reçoit un argument de trop. Quelle cause vérifies-tu en premier ?",
+      "opts": ["Le nom de la classe", "L'oubli de <code>self</code> en premier paramètre de la méthode", "L'indentation du fichier", "L'absence de <code>__str__</code>"],
+      "ok": 1,
+      "why": "Si <code>self</code> manque, Python passe quand même l'objet automatiquement et la méthode reçoit un argument de trop : il faut ajouter <code>self</code> en premier paramètre."
+    }
+  ]
+}

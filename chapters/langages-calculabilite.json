@@ -1,0 +1,247 @@
+{
+  "id": "langages-calculabilite",
+  "tag": "Langages",
+  "title": "Langages, paradigmes & calculabilité",
+  "intro": "Un même problème peut s'écrire de plusieurs façons selon le <b>paradigme</b> de programmation choisi : impératif (suite d'instructions qui modifient des variables), fonctionnel (composition de fonctions sans effet de bord) ou orienté objet (objets qui regroupent données et méthodes). Bien programmer, c'est aussi <b>découper</b> en fonctions et modules réutilisables, puis <b>mettre au point</b> son code : jeux de tests, assertions, gestion des exceptions, traque des erreurs. Enfin, la théorie de la <b>calculabilité</b> pose une limite fondamentale : il existe des problèmes qu'aucun programme ne pourra jamais résoudre. Le plus célèbre est le <b>problème de l'arrêt</b>, prouvé <b>indécidable</b> par Turing : pas « trop dur », mais <b>impossible</b>.",
+  "objectifs": [
+    "Reconnaître les paradigmes impératif, fonctionnel et orienté objet sur un extrait de code",
+    "Découper un programme en fonctions et modules, et utiliser une bibliothèque avec import",
+    "Mettre au point un programme : jeu de tests, assertions, types d'erreurs et débogage",
+    "Gérer les exceptions avec try / except et spécifier une fonction (préconditions, docstring)",
+    "Comprendre les notions d'algorithme, de machine de Turing et la thèse de Church-Turing",
+    "Savoir que le problème de l'arrêt est indécidable (aucun programme ne peut le décider en général)"
+  ],
+  "cours": [
+    {
+      "t": "Les paradigmes de programmation",
+      "d": "Un <b>paradigme</b> est une façon de structurer un programme. <b>Impératif</b> : on décrit une suite d'instructions qui modifient l'état (variables, affectations, boucles) — c'est le style le plus courant en Python débutant. <b>Fonctionnel</b> : on enchaîne des fonctions qui calculent à partir de leurs arguments, sans effet de bord ni modification de variable globale (ex. <code>map</code>, <code>filter</code>, fonctions <code>lambda</code>, récursivité). <b>Orienté objet (POO)</b> : on regroupe données (attributs) et traitements (méthodes) dans des <b>objets</b> issus de <b>classes</b>. Python est <b>multi-paradigme</b> : il permet les trois. <pre><code># impératif\ns = 0\nfor x in [1, 2, 3]:\n    s = s + x\n\n# fonctionnel\ns = sum(map(lambda x: x, [1, 2, 3]))\n\n# oriente objet\nclass Compteur:\n    def __init__(self):\n        self.s = 0\n    def ajoute(self, x):\n        self.s += x</code></pre>"
+    },
+    {
+      "t": "Programmation modulaire : fonctions, modules, bibliothèques",
+      "d": "Programmer de façon <b>modulaire</b>, c'est découper un gros problème en <b>fonctions</b> courtes, chacune avec un rôle clair, puis regrouper des fonctions liées dans des <b>modules</b> (fichiers <code>.py</code>) et des <b>bibliothèques</b> (ensembles de modules). Avantages : code plus lisible, <b>réutilisable</b>, testable indépendamment, et maintenable. On importe un module avec <code>import</code> : <pre><code>import math            # tout le module\nfrom math import sqrt  # une seule fonction\nimport math as m       # avec un alias\n\nprint(math.pi)\nprint(sqrt(16))\nprint(m.cos(0))</code></pre> On peut aussi importer ses propres modules : si on écrit <code>outils.py</code>, on fait <code>import outils</code> puis <code>outils.ma_fonction()</code>."
+    },
+    {
+      "t": "Mise au point : types d'erreurs et jeu de tests",
+      "d": "On distingue trois familles d'erreurs. <b>Erreur de syntaxe</b> : le code est mal écrit, Python refuse même de l'exécuter (<code>SyntaxError</code>, ex. un <code>:</code> ou une parenthèse oubliés). <b>Erreur d'exécution</b> (runtime) : le code démarre mais plante en cours de route (division par zéro, indice hors limites — <code>ZeroDivisionError</code>, <code>IndexError</code>…). <b>Erreur sémantique / logique</b> : le programme s'exécute sans planter mais donne un <b>résultat faux</b> (mauvaise formule, condition inversée) — la plus sournoise. Pour les débusquer, on prépare un <b>jeu de tests</b> : des cas d'entrée avec le résultat attendu, incluant les <b>cas limites</b> (0, liste vide, valeur négative). Le <b>débogage</b> consiste à localiser et corriger l'erreur (lecture du message, <code>print</code> intermédiaires, exécution pas à pas)."
+    },
+    {
+      "t": "Assertions, tests unitaires et spécification",
+      "d": "Une <b>assertion</b> vérifie qu'une condition est vraie à un endroit du code ; si elle est fausse, Python lève une <code>AssertionError</code> et stoppe le programme. <pre><code>def moyenne(notes):\n    \"\"\"Renvoie la moyenne d'une liste non vide de nombres.\"\"\"\n    assert len(notes) &gt; 0, \"la liste ne doit pas etre vide\"\n    return sum(notes) / len(notes)</code></pre> L'assertion sert à vérifier une <b>précondition</b> ou un invariant pendant le développement — <b>pas</b> à gérer une saisie utilisateur erronée (pour cela, on utilise <code>try / except</code>). La <b>spécification</b> d'une fonction décrit ce qu'elle fait sans dire comment : son rôle, ses <b>préconditions</b> (ce que doivent respecter les arguments) et ce qu'elle renvoie. On l'écrit dans la <b>docstring</b> (texte entre triples guillemets). Un <b>test unitaire</b> vérifie automatiquement une fonction : <pre><code>assert moyenne([10, 20]) == 15\nassert moyenne([4]) == 4</code></pre>"
+    },
+    {
+      "t": "Gestion des exceptions avec try / except",
+      "d": "Une <b>exception</b> est une erreur d'exécution que l'on peut <b>intercepter</b> pour éviter que le programme plante. On place le code « à risque » dans un bloc <code>try</code> et la réaction dans <code>except</code> : <pre><code>def lire_entier():\n    try:\n        n = int(input(\"Entre un entier : \"))\n        return n\n    except ValueError:\n        print(\"Ce n'est pas un entier valide.\")\n        return None</code></pre> On peut cibler un type précis (<code>except ZeroDivisionError</code>) et il vaut mieux le faire plutôt que de tout attraper aveuglément. C'est l'outil adapté pour gérer une <b>erreur prévisible côté utilisateur ou fichier</b> (saisie invalide, fichier absent), là où l'assertion sert au contrôle interne pendant le développement."
+    },
+    {
+      "t": "Calculabilité, décidabilité et problème de l'arrêt",
+      "d": "Un <b>algorithme</b> est une suite finie et non ambiguë d'instructions qui résout un problème en un nombre fini d'étapes. Pour formaliser « ce qui est calculable », Turing a inventé en 1936 un modèle abstrait, la <b>machine de Turing</b> (ruban infini, tête de lecture/écriture, jeu de règles). La <b>thèse de Church-Turing</b> affirme que tout ce qui est <b>calculable</b> (par un humain suivant une méthode, ou par n'importe quel ordinateur) l'est par une machine de Turing : tous les langages de programmation usuels ont donc la même puissance de calcul (« Turing-complets »). Un problème de décision est <b>décidable</b> s'il existe un algorithme qui répond toujours oui ou non en un temps fini. Or certains problèmes sont <b>indécidables</b> : le plus célèbre est le <b>problème de l'arrêt</b> — <i>peut-on écrire un programme qui, recevant n'importe quel programme P et n'importe quelle entrée, dit à coup sûr si P s'arrête ou tourne à l'infini ?</i> Turing a <b>prouvé que non</b> : un tel programme ne peut pas exister. Ce n'est pas une question de puissance de l'ordinateur, c'est une <b>impossibilité de principe</b>."
+    }
+  ],
+  "formulaireTitre": "Mémo : paradigmes, mise au point & calculabilité",
+  "formulaire": [
+    ["Paradigme impératif", "suite d'instructions qui modifient l'état (variables, boucles, affectations)"],
+    ["Paradigme fonctionnel", "composition de fonctions sans effet de bord (map, filter, lambda, récursivité)"],
+    ["Paradigme objet (POO)", "objets = données (attributs) + traitements (méthodes), issus de classes"],
+    ["Programmation modulaire", "découper en fonctions / modules / bibliothèques réutilisables"],
+    ["<code>import</code>", "charger un module : <code>import math</code>, <code>from math import sqrt</code>"],
+    ["Erreur de syntaxe", "code mal écrit, refus avant exécution (<code>SyntaxError</code>)"],
+    ["Erreur d'exécution", "plante pendant l'exécution (<code>ZeroDivisionError</code>, <code>IndexError</code>…)"],
+    ["Erreur logique / sémantique", "s'exécute mais résultat faux (la plus difficile à voir)"],
+    ["<code>assert</code>", "vérifie une condition interne ; sinon <code>AssertionError</code>"],
+    ["<code>try / except</code>", "intercepter une exception pour éviter le plantage"],
+    ["Spécification / docstring", "rôle + préconditions + valeur renvoyée d'une fonction"],
+    ["Problème de l'arrêt", "indécidable : aucun programme ne peut décider en général si un programme s'arrête"]
+  ],
+  "methodes": [
+    {
+      "t": "Reconnaître le paradigme d'un extrait de code",
+      "etapes": [
+        "Cherche des classes (<code>class</code>), des objets et des méthodes (<code>self</code>) : si oui, c'est de l'orienté objet.",
+        "Cherche des affectations qui modifient des variables, des boucles for/while : signe du style impératif.",
+        "Cherche des fonctions pures enchaînées sans effet de bord (<code>map</code>, <code>filter</code>, <code>lambda</code>, récursivité) : style fonctionnel.",
+        "Souviens-toi qu'un même calcul peut s'écrire dans les trois styles, et que Python est multi-paradigme.",
+        "Conclure par le trait dominant de l'extrait, pas par le langage utilisé."
+      ]
+    },
+    {
+      "t": "Mettre au point une fonction avec un jeu de tests",
+      "etapes": [
+        "Écris la spécification : rôle, préconditions, ce que la fonction renvoie (dans la docstring).",
+        "Ajoute des assertions pour vérifier les préconditions sur les arguments.",
+        "Prépare des cas de test avec résultat attendu, y compris les cas limites (0, liste vide, négatif).",
+        "Traduis chaque cas en <code>assert fonction(entree) == attendu</code> et lance le programme.",
+        "Si un assert échoue, lis le message, localise l'erreur (print intermédiaires) et corrige."
+      ]
+    },
+    {
+      "t": "Identifier le type d'une erreur",
+      "etapes": [
+        "Le code refuse de démarrer et affiche SyntaxError : c'est une erreur de syntaxe (parenthèse, deux-points, indentation).",
+        "Le code démarre puis s'interrompt avec un message (Traceback) : c'est une erreur d'exécution (runtime).",
+        "Le code s'exécute jusqu'au bout mais le résultat est faux : c'est une erreur logique / sémantique.",
+        "Pour les erreurs d'exécution prévisibles, entoure le code d'un <code>try / except</code> ciblé.",
+        "Pour les erreurs logiques, compare le résultat obtenu au résultat attendu via un jeu de tests."
+      ]
+    },
+    {
+      "t": "Choisir entre assert et try / except",
+      "etapes": [
+        "Demande-toi qui provoque l'erreur : un bug interne (programmeur) ou une entrée externe (utilisateur, fichier) ?",
+        "Bug interne / précondition à garantir pendant le développement : utilise <code>assert</code>.",
+        "Erreur prévisible côté utilisateur ou ressource (saisie, fichier absent) : utilise <code>try / except</code>.",
+        "Cible le type d'exception attendu (<code>except ValueError</code>) plutôt qu'un except nu.",
+        "Ne jamais utiliser une assertion pour valider une saisie utilisateur en production."
+      ]
+    }
+  ],
+  "annales": [
+    { "y": 2025, "s": "Mise au point d'un programme : compléter des assertions, écrire un jeu de tests et identifier le type d'erreur", "loc": "Métropole" },
+    { "y": 2024, "s": "Gestion des exceptions avec try / except et spécification d'une fonction (préconditions, docstring)", "loc": "Centres étrangers" },
+    { "y": 2023, "s": "Question de cours sur le problème de l'arrêt et la notion de problème indécidable", "loc": "Amérique du Nord" }
+  ],
+  "piege": "Le piège majeur : croire que le <b>problème de l'arrêt</b> est seulement « très difficile ». Non : il est <b>indécidable</b>, c'est-à-dire qu'aucun programme ne pourra <b>jamais</b> le résoudre dans le cas général, quelle que soit la puissance de la machine — c'est une impossibilité prouvée. Deuxième piège : confondre <b>assert</b> et <b>try / except</b> — l'assertion vérifie une condition interne pendant le développement (et lève <code>AssertionError</code>), elle ne sert <b>pas</b> à gérer une erreur de saisie utilisateur. Troisième piège : mélanger les <b>types d'erreurs</b> — la syntaxe empêche le code de démarrer, l'exécution le fait planter en cours, la logique donne un résultat faux sans message. Quatrième piège : confondre les paradigmes (un code avec <code>class</code> et <code>self</code> est objet, pas fonctionnel).",
+  "qcm": [
+    {
+      "q": "Quel extrait relève du paradigme orienté objet ?",
+      "opts": ["for x in liste: total += x", "class Point: def __init__(self): ...", "resultat = map(f, liste)", "if n &gt; 0: print(n)"],
+      "ok": 1,
+      "why": "La présence d'une classe (class) avec ses méthodes et self caractérise la programmation orientée objet."
+    },
+    {
+      "q": "Qu'est-ce que la programmation modulaire ?",
+      "opts": ["Tout écrire dans un seul gros fichier", "Découper le programme en fonctions et modules réutilisables", "Utiliser uniquement des variables globales", "Éviter les fonctions"],
+      "ok": 1,
+      "why": "Programmer modulaire, c'est découper en fonctions/modules au rôle clair, réutilisables et testables séparément."
+    },
+    {
+      "q": "Quelle instruction permet d'utiliser le module math ?",
+      "opts": ["include math", "import math", "use math", "require math"],
+      "ok": 1,
+      "why": "En Python, on charge un module avec import (ex. import math, ou from math import sqrt)."
+    },
+    {
+      "q": "Un programme s'exécute entièrement mais affiche un résultat faux. De quel type d'erreur s'agit-il ?",
+      "opts": ["Erreur de syntaxe", "Erreur d'exécution", "Erreur logique (sémantique)", "Erreur d'import"],
+      "ok": 2,
+      "why": "Quand le code tourne sans planter mais donne un mauvais résultat, l'erreur est logique / sémantique."
+    },
+    {
+      "q": "Que provoque une assertion dont la condition est fausse ?",
+      "opts": ["Elle est ignorée", "Elle lève une AssertionError et arrête le programme", "Elle corrige automatiquement la valeur", "Elle affiche un avertissement et continue"],
+      "ok": 1,
+      "why": "Si la condition d'un assert est fausse, Python lève une AssertionError et interrompt l'exécution."
+    },
+    {
+      "q": "Quel est le rôle de la docstring d'une fonction ?",
+      "opts": ["Accélérer l'exécution", "Décrire le rôle, les préconditions et la valeur renvoyée", "Gérer les exceptions", "Importer des modules"],
+      "ok": 1,
+      "why": "La docstring contient la spécification : ce que fait la fonction, ses préconditions et ce qu'elle renvoie."
+    },
+    {
+      "q": "Quelle structure permet d'intercepter une erreur d'exécution sans planter ?",
+      "opts": ["if / else", "for / while", "try / except", "def / return"],
+      "ok": 2,
+      "why": "try / except place le code à risque dans try et la réaction à l'erreur dans except."
+    },
+    {
+      "q": "Que dit la thèse de Church-Turing ?",
+      "opts": ["Tout programme finit par s'arrêter", "Tout ce qui est calculable l'est par une machine de Turing", "Python est plus puissant que le C", "Aucun problème n'est décidable"],
+      "ok": 1,
+      "why": "La thèse de Church-Turing : ce qui est calculable l'est par une machine de Turing ; tous les langages usuels ont la même puissance."
+    },
+    {
+      "q": "Le problème de l'arrêt est...",
+      "opts": ["décidable mais très lent", "indécidable : aucun programme ne peut le résoudre en général", "résolu par les ordinateurs quantiques", "une erreur de syntaxe"],
+      "ok": 1,
+      "why": "Turing a prouvé qu'aucun programme ne peut décider en général si un programme quelconque s'arrête : c'est indécidable."
+    },
+    {
+      "q": "Quelle erreur empêche le programme de démarrer ?",
+      "opts": ["Erreur logique", "Erreur d'exécution", "Erreur de syntaxe", "AssertionError"],
+      "ok": 2,
+      "why": "Une erreur de syntaxe (SyntaxError) est détectée avant l'exécution : le code ne démarre même pas."
+    },
+    {
+      "q": "Dans quel cas utiliser try / except plutôt qu'une assertion ?",
+      "opts": ["Pour vérifier une précondition interne pendant le développement", "Pour gérer une saisie utilisateur potentiellement invalide", "Pour accélérer une boucle", "Pour définir une classe"],
+      "ok": 1,
+      "why": "try / except gère les erreurs prévisibles côté utilisateur ou fichier ; l'assert sert au contrôle interne."
+    },
+    {
+      "q": "Lequel de ces extraits relève du paradigme fonctionnel ?",
+      "opts": ["s = 0 ; for x in t: s += x", "list(map(lambda x: x*x, t))", "class Pile: ...", "while True: ..."],
+      "ok": 1,
+      "why": "map avec une fonction lambda, sans effet de bord, est caractéristique du style fonctionnel."
+    }
+  ],
+  "flash": [
+    { "front": "Paradigme impératif ?", "back": "Suite d'instructions qui modifient l'état (variables, boucles, affectations)." },
+    { "front": "Paradigme fonctionnel ?", "back": "Composition de fonctions sans effet de bord (map, filter, lambda, récursivité)." },
+    { "front": "Paradigme orienté objet ?", "back": "Objets regroupant données (attributs) et traitements (méthodes), définis par des classes." },
+    { "front": "Programmation modulaire ?", "back": "Découper le programme en fonctions / modules / bibliothèques réutilisables." },
+    { "front": "Comment importer un module en Python ?", "back": "import module, ou from module import fonction." },
+    { "front": "Les trois types d'erreurs ?", "back": "Syntaxe (refus avant exécution), exécution (plante en cours), logique (résultat faux)." },
+    { "front": "À quoi sert assert ?", "back": "Vérifier une condition interne ; sinon AssertionError. Pas pour gérer une saisie utilisateur." },
+    { "front": "À quoi sert try / except ?", "back": "Intercepter une exception (erreur d'exécution) pour éviter que le programme plante." },
+    { "front": "Qu'est-ce que la spécification d'une fonction ?", "back": "Son rôle, ses préconditions et sa valeur renvoyée, écrits dans la docstring." },
+    { "front": "Qu'est-ce qu'un algorithme ?", "back": "Une suite finie et non ambiguë d'instructions résolvant un problème en un nombre fini d'étapes." },
+    { "front": "Que dit la thèse de Church-Turing ?", "back": "Tout ce qui est calculable l'est par une machine de Turing." },
+    { "front": "Le problème de l'arrêt est-il décidable ?", "back": "Non : il est indécidable. Aucun programme ne peut décider en général si un programme s'arrête." }
+  ],
+  "vraifaux": [
+    { "q": "Python permet de programmer dans plusieurs paradigmes (impératif, fonctionnel, objet).", "v": true, "why": "Python est multi-paradigme : on peut écrire un même calcul dans les trois styles." },
+    { "q": "Une erreur de syntaxe empêche le programme de démarrer.", "v": true, "why": "Le SyntaxError est détecté avant l'exécution : le code ne se lance pas." },
+    { "q": "Une erreur logique provoque toujours un message d'erreur (Traceback).", "v": false, "why": "Non : le programme s'exécute sans planter, il donne juste un résultat faux. C'est ce qui la rend difficile à voir." },
+    { "q": "Une assertion sert à gérer proprement une saisie utilisateur incorrecte.", "v": false, "why": "Faux : l'assertion vérifie une condition interne (précondition). Pour la saisie utilisateur, on utilise try / except." },
+    { "q": "try / except permet d'éviter qu'une exception fasse planter le programme.", "v": true, "why": "Le bloc except intercepte l'exception levée dans try et permet de réagir au lieu de planter." },
+    { "q": "Le problème de l'arrêt deviendra décidable avec des ordinateurs plus puissants.", "v": false, "why": "Faux : c'est une impossibilité de principe prouvée par Turing, indépendante de la puissance de la machine." },
+    { "q": "La thèse de Church-Turing affirme que tous les langages de programmation usuels ont la même puissance de calcul.", "v": true, "why": "Ils sont tous Turing-complets : ce qui est calculable l'est dans n'importe lequel d'entre eux." },
+    { "q": "La docstring d'une fonction décrit comment elle est implémentée ligne par ligne.", "v": false, "why": "La spécification (docstring) dit ce que fait la fonction (rôle, préconditions, valeur renvoyée), pas le détail du code." },
+    { "q": "Découper un programme en modules le rend plus lisible et réutilisable.", "v": true, "why": "C'est tout l'intérêt de la programmation modulaire : lisibilité, réutilisation, tests indépendants." },
+    { "q": "Une division par zéro provoque une erreur d'exécution, pas une erreur de syntaxe.", "v": true, "why": "Le code est syntaxiquement correct ; il plante seulement pendant l'exécution (ZeroDivisionError)." }
+  ],
+  "qmethode": [
+    {
+      "q": "Tu veux garantir qu'une fonction n'est jamais appelée avec une liste vide pendant le développement. Quel outil ?",
+      "opts": ["Une assertion sur len(liste) &gt; 0", "Un try / except autour de l'appel", "Une boucle while", "Un import"],
+      "ok": 0,
+      "why": "Garantir une précondition interne pendant le développement, c'est exactement le rôle d'un assert."
+    },
+    {
+      "q": "L'utilisateur peut taper n'importe quoi quand on lui demande un entier. Comment éviter le plantage ?",
+      "opts": ["Entourer int(input(...)) d'un try / except ValueError", "Mettre un assert", "Ajouter un commentaire", "Augmenter la limite de récursion"],
+      "ok": 0,
+      "why": "Une saisie utilisateur invalide est une erreur prévisible côté utilisateur : on la gère avec try / except."
+    },
+    {
+      "q": "On te demande si un programme générique peut décider, pour tout programme, s'il s'arrête. Que réponds-tu ?",
+      "opts": ["C'est impossible : le problème de l'arrêt est indécidable", "Oui, avec assez de mémoire", "Oui, en quelques secondes", "Seulement en langage fonctionnel"],
+      "ok": 0,
+      "why": "Le problème de l'arrêt est indécidable : aucun programme ne peut le résoudre dans le cas général (preuve de Turing)."
+    },
+    {
+      "q": "Ton code s'exécute sans message d'erreur mais le résultat est faux. Que fais-tu en premier ?",
+      "opts": ["Comparer le résultat obtenu à l'attendu via un jeu de tests, puis traquer l'erreur logique", "Réinstaller Python", "Ajouter un try / except", "Changer d'ordinateur"],
+      "ok": 0,
+      "why": "Un résultat faux sans plantage est une erreur logique : on la localise avec un jeu de tests et des print intermédiaires."
+    },
+    {
+      "q": "Tu veux réutiliser une fonction écrite dans ton fichier outils.py depuis un autre programme. Comment ?",
+      "opts": ["import outils puis outils.ma_fonction()", "copier-coller le code à chaque fois", "renommer le fichier en .txt", "utiliser un assert"],
+      "ok": 0,
+      "why": "On importe son propre module avec import outils, puis on appelle outils.ma_fonction() : c'est la programmation modulaire."
+    },
+    {
+      "q": "Tu dois documenter ce que fait une fonction et ce qu'elle exige de ses arguments. Où l'écris-tu ?",
+      "opts": ["Dans la docstring (spécification : rôle, préconditions, valeur renvoyée)", "Dans un except", "Dans un fichier image", "Nulle part, c'est inutile"],
+      "ok": 0,
+      "why": "La spécification d'une fonction s'écrit dans sa docstring : rôle, préconditions et valeur renvoyée."
+    },
+    {
+      "q": "On te montre du code avec class, __init__ et self. Quel paradigme reconnais-tu ?",
+      "opts": ["Orienté objet", "Fonctionnel pur", "Aucun, c'est de l'assembleur", "Impératif uniquement"],
+      "ok": 0,
+      "why": "class, __init__ et self sont les marqueurs de la programmation orientée objet."
+    }
+  ]
+}

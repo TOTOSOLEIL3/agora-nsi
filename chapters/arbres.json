@@ -1,0 +1,258 @@
+{
+  "id": "arbres",
+  "tag": "Structures de données",
+  "title": "Arbres",
+  "intro": "Un arbre est une structure de données hiérarchique : un ensemble de nœuds organisés en niveaux à partir d'une racine unique, chaque nœud (sauf la racine) ayant exactement un parent. Contrairement aux structures linéaires (liste, pile, file), un arbre branche : c'est la structure idéale pour représenter une hiérarchie (arborescence de fichiers, arbre généalogique, expression mathématique) ou pour accélérer la recherche. Ce chapitre fixe d'abord le vocabulaire EXACT (souvent piégeux : hauteur vs profondeur, taille vs hauteur), puis étudie les arbres binaires, les arbres binaires de recherche (ABR) qui permettent une recherche en $O(\\log n)$ quand ils sont équilibrés, et enfin les quatre parcours classiques (préfixe, infixe, suffixe, largeur).",
+  "objectifs": [
+    "Maîtriser le vocabulaire exact des arbres : racine, nœud, feuille, fils, parent, sous-arbre, branche, arête, arbre vide.",
+    "Distinguer sans hésiter la taille (nombre de nœuds), la hauteur de l'arbre et la profondeur (niveau) d'un nœud.",
+    "Définir un arbre binaire et reconnaître un arbre binaire complet ou parfait ; relier nombre de nœuds et hauteur.",
+    "Connaître la propriété d'un arbre binaire de recherche (ABR) et y rechercher / insérer une valeur en $O(h)$.",
+    "Écrire et reconnaître les parcours en profondeur (préfixe, infixe, suffixe) et en largeur, et savoir que l'infixe d'un ABR donne les valeurs triées.",
+    "Implémenter un arbre binaire en Python (classe Nœud) et coder ses parcours récursifs."
+  ],
+  "cours": [
+    {
+      "t": "Vocabulaire de base",
+      "d": "Un <b>arbre</b> est constitué de <b>nœuds</b> reliés par des <b>arêtes</b>. Le nœud du sommet est la <b>racine</b> (un seul, sans parent). Chaque nœud a un unique <b>parent</b> (sauf la racine) et zéro, un ou plusieurs <b>fils</b> (ou enfants). Un nœud sans fils est une <b>feuille</b> ; un nœud qui a au moins un fils est un nœud interne. Tout nœud, avec l'ensemble de ses descendants, forme un <b>sous-arbre</b>. Une <b>branche</b> est un chemin de la racine jusqu'à une feuille. L'<b>arbre vide</b> est l'arbre sans aucun nœud : c'est le cas de base de presque toutes les fonctions récursives sur les arbres."
+    },
+    {
+      "t": "Taille, hauteur, profondeur",
+      "d": "Trois mesures à ne JAMAIS confondre. La <b>taille</b> = nombre total de nœuds de l'arbre. La <b>profondeur</b> (ou <b>niveau</b>) d'un nœud = nombre d'arêtes entre la racine et ce nœud (la racine est à la profondeur 0). La <b>hauteur</b> de l'arbre = la plus grande profondeur atteinte, c'est-à-dire la longueur de la plus longue branche (un arbre réduit à sa racine a une hauteur de 0 ; l'arbre vide une hauteur conventionnellement de -1). Mémo : la <b>profondeur</b> se mesure POUR UN nœud (descendant depuis la racine), la <b>hauteur</b> caractérise l'arbre ENTIER (sa branche la plus longue)."
+    },
+    {
+      "t": "Arbre binaire",
+      "d": "Un <b>arbre binaire</b> est un arbre où chaque nœud a au plus 2 fils, distingués et ordonnés : un <b>fils gauche</b> et un <b>fils droit</b> (l'ordre compte, et un nœud peut avoir un fils gauche sans fils droit). Cas particuliers : un arbre binaire est <b>complet</b> (parfait) lorsque tous les niveaux sont entièrement remplis. Un arbre binaire parfait de hauteur $h$ possède exactement $2^{h+1}-1$ nœuds (1 à la racine, 2 au niveau 1, 4 au niveau 2…). Conséquence majeure : un arbre binaire de $n$ nœuds a une hauteur d'au moins $O(\\log n)$, et au plus $n-1$ (cas dégénéré « peigne » où chaque nœud n'a qu'un fils, l'arbre se comporte alors comme une liste)."
+    },
+    {
+      "t": "Arbre binaire de recherche (ABR)",
+      "d": "Un <b>ABR</b> (en anglais BST, <i>Binary Search Tree</i>) est un arbre binaire qui respecte une propriété d'ordre sur les clés : pour tout nœud, <b>toutes</b> les valeurs du sous-arbre gauche sont &lt; à la valeur du nœud, et <b>toutes</b> celles du sous-arbre droit sont &gt; à la valeur du nœud (gauche &lt; nœud &lt; droite). Pour <b>rechercher</b> une valeur : on la compare à la racine, puis on descend à gauche si elle est plus petite, à droite si elle est plus grande, jusqu'à la trouver ou tomber sur un arbre vide. Chaque comparaison élimine un sous-arbre entier : la recherche et l'<b>insertion</b> coûtent $O(h)$, soit $O(\\log n)$ si l'arbre est équilibré, mais $O(n)$ s'il est dégénéré en peigne."
+    },
+    {
+      "t": "Les parcours d'arbre",
+      "d": "<b>Parcourir</b> un arbre = visiter tous ses nœuds dans un ordre. On distingue deux familles. (1) Le <b>parcours en profondeur</b> (récursif), décliné en trois ordres selon le moment où l'on traite la racine par rapport à ses sous-arbres : <b>préfixe</b> (racine, puis gauche, puis droite), <b>infixe</b> (gauche, racine, droite) et <b>suffixe</b> (gauche, droite, racine). (2) Le <b>parcours en largeur</b> visite les nœuds niveau par niveau, de gauche à droite ; il s'implémente avec une <b>file</b> (FIFO) : on défile un nœud, on le traite, on enfile ses fils. Propriété essentielle : le parcours <b>infixe d'un ABR</b> visite les valeurs dans l'ordre <b>croissant</b> (trié)."
+    }
+  ],
+  "formulaireTitre": "Vocabulaire & propriétés",
+  "formulaire": [
+    ["Racine", "Unique nœud sans parent, au sommet de l'arbre."],
+    ["Feuille", "Nœud sans aucun fils (nœud externe)."],
+    ["Taille", "Nombre total de nœuds de l'arbre."],
+    ["Profondeur (niveau) d'un nœud", "Nombre d'arêtes de la racine à ce nœud ; racine = profondeur 0."],
+    ["Hauteur de l'arbre", "Plus grande profondeur = longueur de la plus longue branche ; arbre vide = -1, racine seule = 0."],
+    ["Arbre binaire", "Chaque nœud a au plus 2 fils ordonnés : fils gauche et fils droit."],
+    ["Arbre binaire parfait de hauteur $h$", "Tous les niveaux remplis : exactement $2^{h+1}-1$ nœuds."],
+    ["Propriété ABR", "Pour tout nœud : sous-arbre gauche &lt; nœud &lt; sous-arbre droit."],
+    ["Recherche / insertion dans un ABR", "$O(h)$, soit $O(\\log n)$ si équilibré, $O(n)$ si dégénéré (peigne)."],
+    ["Parcours infixe d'un ABR", "Visite les valeurs dans l'ordre croissant (trié)."]
+  ],
+  "methodes": [
+    {
+      "t": "Calculer taille et hauteur récursivement",
+      "etapes": [
+        "Cas de base : un arbre vide a une taille de 0 et une hauteur de -1.",
+        "Taille : retourner 1 + taille(sous-arbre gauche) + taille(sous-arbre droit).",
+        "Hauteur : retourner 1 + max(hauteur(gauche), hauteur(droit)).",
+        "Vérifier la cohérence sur un petit exemple dessiné (racine seule : taille 1, hauteur 0)."
+      ]
+    },
+    {
+      "t": "Rechercher une valeur dans un ABR",
+      "etapes": [
+        "Si l'arbre est vide : la valeur est absente, retourner False.",
+        "Comparer la valeur cherchée à la clé de la racine.",
+        "Si égales : trouvée, retourner True.",
+        "Si la valeur cherchée est &lt; à la racine : descendre récursivement dans le sous-arbre gauche.",
+        "Sinon (valeur &gt; racine) : descendre dans le sous-arbre droit. Coût $O(h)$."
+      ]
+    },
+    {
+      "t": "Effectuer un parcours en profondeur (récursif)",
+      "etapes": [
+        "Cas de base : si l'arbre est vide, ne rien faire (s'arrêter).",
+        "Préfixe : traiter la racine, PUIS parcourir gauche, PUIS droite.",
+        "Infixe : parcourir gauche, PUIS traiter la racine, PUIS droite (donne le tri sur un ABR).",
+        "Suffixe : parcourir gauche, PUIS droite, PUIS traiter la racine.",
+        "Le nom (préfixe/infixe/suffixe) indique la position du traitement de la racine."
+      ]
+    },
+    {
+      "t": "Effectuer un parcours en largeur (avec une file)",
+      "etapes": [
+        "Créer une file et y enfiler la racine.",
+        "Tant que la file n'est pas vide : défiler un nœud (le plus ancien, FIFO).",
+        "Traiter ce nœud (l'afficher / l'ajouter au résultat).",
+        "Enfiler son fils gauche puis son fils droit (s'ils existent).",
+        "Résultat : les nœuds sont visités niveau par niveau, de gauche à droite."
+      ]
+    }
+  ],
+  "annales": [
+    {
+      "y": 2024,
+      "s": "Implémentation d'un arbre binaire de recherche par une classe Python : méthodes d'insertion et de recherche, comptage des nœuds, parcours infixe pour obtenir les clés triées.",
+      "loc": "Métropole"
+    },
+    {
+      "y": 2023,
+      "s": "Arbre binaire représentant une expression / une structure hiérarchique : calcul de la taille et de la hauteur par récursivité, identification des feuilles, parcours en profondeur.",
+      "loc": "Métropole"
+    },
+    {
+      "y": 2022,
+      "s": "Manipulation d'un arbre binaire (vocabulaire, hauteur, parcours) et raisonnement sur l'efficacité de la recherche dans un ABR selon qu'il est équilibré ou non.",
+      "loc": "Centres étrangers"
+    }
+  ],
+  "piege": "Les confusions classiques (et lourdement sanctionnées) : (1) HAUTEUR vs PROFONDEUR — la profondeur se mesure pour UN nœud (depuis la racine), la hauteur caractérise l'arbre entier (sa branche la plus longue). (2) TAILLE vs HAUTEUR — la taille compte les nœuds, la hauteur mesure une longueur de branche : un arbre peut avoir une grande taille et une petite hauteur (équilibré) ou l'inverse. (3) Croire que la recherche dans un ABR est TOUJOURS en $O(\\log n)$ : c'est $O(h)$, et $h$ ne vaut $\\log n$ QUE si l'arbre est équilibré ; un ABR dégénéré en peigne donne $O(n)$, comme une liste. (4) Oublier que c'est le parcours INFIXE (et pas préfixe ni suffixe) d'un ABR qui restitue les valeurs TRIÉES.",
+  "qcm": [
+    {
+      "q": "Dans un arbre, comment appelle-t-on un nœud qui n'a aucun fils ?",
+      "opts": ["Une racine", "Une feuille", "Une branche", "Une arête"],
+      "ok": 1,
+      "why": "Un nœud sans fils est une feuille (nœud externe). La racine est le nœud sans parent ; une branche est un chemin racine→feuille ; une arête relie deux nœuds."
+    },
+    {
+      "q": "Quelle est la TAILLE d'un arbre ?",
+      "opts": ["La longueur de sa plus longue branche", "Le nombre de feuilles", "Le nombre total de nœuds", "La profondeur de la racine"],
+      "ok": 2,
+      "why": "La taille = nombre total de nœuds de l'arbre. La plus longue branche, c'est la hauteur ; ne pas confondre."
+    },
+    {
+      "q": "Quelle est la profondeur (le niveau) de la racine d'un arbre ?",
+      "opts": ["0", "1", "-1", "Égale à la hauteur de l'arbre"],
+      "ok": 0,
+      "why": "La racine est à la profondeur 0 (zéro arête la sépare d'elle-même). On descend ensuite : ses fils sont à la profondeur 1, etc."
+    },
+    {
+      "q": "La HAUTEUR d'un arbre est définie comme :",
+      "opts": ["Le nombre de ses nœuds internes", "La plus grande profondeur atteinte (longueur de la plus longue branche)", "Le nombre de ses feuilles", "Le nombre de fils de la racine"],
+      "ok": 1,
+      "why": "La hauteur = la plus grande profondeur = la longueur de la plus longue branche, de la racine jusqu'à la feuille la plus éloignée."
+    },
+    {
+      "q": "Dans un arbre binaire, combien de fils un nœud peut-il avoir au maximum ?",
+      "opts": ["1", "2", "3", "Un nombre quelconque"],
+      "ok": 1,
+      "why": "Par définition d'un arbre binaire, chaque nœud a au plus 2 fils (un fils gauche et/ou un fils droit). Un arbre quelconque autorise un nombre arbitraire de fils."
+    },
+    {
+      "q": "Un arbre binaire parfait (complet) de hauteur $h$ contient exactement combien de nœuds ?",
+      "opts": ["$h+1$", "$2h$", "$2^{h+1}-1$", "$2^h$"],
+      "ok": 2,
+      "why": "Tous les niveaux remplis : $1 + 2 + 4 + \\dots + 2^h = 2^{h+1}-1$ nœuds. Pour $h=2$ : $2^3-1 = 7$ nœuds."
+    },
+    {
+      "q": "Quelle est la propriété caractéristique d'un arbre binaire de recherche (ABR) ?",
+      "opts": ["Tous les niveaux sont remplis", "Pour tout nœud : sous-arbre gauche &lt; nœud &lt; sous-arbre droit", "Chaque feuille est à la même profondeur", "La racine contient la plus grande valeur"],
+      "ok": 1,
+      "why": "L'ABR impose un ordre : à gauche les valeurs plus petites que le nœud, à droite les plus grandes (gauche &lt; nœud &lt; droite). Les autres propositions décrivent d'autres notions."
+    },
+    {
+      "q": "Quel parcours d'un ABR restitue les valeurs dans l'ordre croissant (trié) ?",
+      "opts": ["Le parcours préfixe", "Le parcours infixe", "Le parcours suffixe", "Le parcours en largeur"],
+      "ok": 1,
+      "why": "Le parcours infixe (gauche, racine, droite) d'un ABR visite les clés dans l'ordre croissant, grâce à la propriété d'ordre de l'ABR."
+    },
+    {
+      "q": "Dans quel ordre le parcours PRÉFIXE traite-t-il les éléments ?",
+      "opts": ["Racine, sous-arbre gauche, sous-arbre droit", "Sous-arbre gauche, racine, sous-arbre droit", "Sous-arbre gauche, sous-arbre droit, racine", "Niveau par niveau"],
+      "ok": 0,
+      "why": "Préfixe = la racine est traitée en PREMIER, puis le sous-arbre gauche, puis le droit. Le préfixe « pré » rappelle que la racine vient avant."
+    },
+    {
+      "q": "Quelle structure de données utilise-t-on pour réaliser un parcours en LARGEUR ?",
+      "opts": ["Une pile (LIFO)", "Une file (FIFO)", "Un dictionnaire", "Un ABR"],
+      "ok": 1,
+      "why": "Le parcours en largeur utilise une file (FIFO) : on enfile la racine, puis on défile en enfilant les fils, ce qui visite les nœuds niveau par niveau."
+    },
+    {
+      "q": "Quelle est la complexité de la recherche d'une valeur dans un ABR de hauteur $h$ ?",
+      "opts": ["$O(1)$", "$O(h)$", "$O(n^2)$", "$O(n \\log n)$"],
+      "ok": 1,
+      "why": "À chaque étape on descend d'un niveau en éliminant un sous-arbre : le coût est en $O(h)$. Si l'arbre est équilibré, $h \\approx \\log n$, d'où $O(\\log n)$."
+    },
+    {
+      "q": "Un ABR contenant $n$ valeurs est dégénéré en « peigne » (chaque nœud n'a qu'un seul fils). Quelle est alors la complexité de la recherche ?",
+      "opts": ["$O(\\log n)$", "$O(1)$", "$O(n)$", "$O(2^n)$"],
+      "ok": 2,
+      "why": "Un peigne a une hauteur $h = n-1$ : il se comporte comme une liste, donc la recherche est en $O(n)$. L'efficacité en $O(\\log n)$ suppose un arbre équilibré."
+    }
+  ],
+  "flash": [
+    {"front": "Qu'est-ce que la racine d'un arbre ?", "back": "L'unique nœud du sommet, sans parent. Tout autre nœud descend d'elle."},
+    {"front": "Qu'est-ce qu'une feuille ?", "back": "Un nœud sans aucun fils (nœud externe)."},
+    {"front": "Définis la TAILLE d'un arbre.", "back": "Le nombre total de nœuds de l'arbre."},
+    {"front": "Définis la PROFONDEUR (niveau) d'un nœud.", "back": "Le nombre d'arêtes entre la racine et ce nœud. La racine est à la profondeur 0."},
+    {"front": "Définis la HAUTEUR d'un arbre.", "back": "La plus grande profondeur atteinte = la longueur de la plus longue branche. Racine seule : 0 ; arbre vide : -1."},
+    {"front": "Qu'est-ce qu'un arbre binaire ?", "back": "Un arbre où chaque nœud a au plus 2 fils ordonnés : un fils gauche et un fils droit."},
+    {"front": "Combien de nœuds dans un arbre binaire parfait de hauteur $h$ ?", "back": "$2^{h+1}-1$ nœuds (tous les niveaux remplis)."},
+    {"front": "Quelle est la propriété d'un ABR (BST) ?", "back": "Pour tout nœud : sous-arbre gauche &lt; nœud &lt; sous-arbre droit."},
+    {"front": "Coût d'une recherche/insertion dans un ABR ?", "back": "$O(h)$ : $O(\\log n)$ si équilibré, $O(n)$ si dégénéré en peigne."},
+    {"front": "Cite les trois parcours en profondeur.", "back": "Préfixe (racine-gauche-droite), infixe (gauche-racine-droite), suffixe (gauche-droite-racine)."},
+    {"front": "Que donne le parcours infixe d'un ABR ?", "back": "Les valeurs dans l'ordre croissant (triées)."},
+    {"front": "Quelle structure pour un parcours en largeur ?", "back": "Une file (FIFO) : on défile un nœud et on enfile ses fils, niveau par niveau."}
+  ],
+  "vraifaux": [
+    {"q": "Dans un arbre, chaque nœud (sauf la racine) a exactement un parent.", "v": true, "why": "C'est la définition même d'un arbre : un seul parent par nœud, sauf la racine qui n'en a aucun."},
+    {"q": "La hauteur et la profondeur désignent exactement la même chose.", "v": false, "why": "La profondeur se mesure POUR UN nœud (distance à la racine) ; la hauteur caractérise l'arbre entier (sa plus longue branche)."},
+    {"q": "Un arbre binaire est un arbre dont chaque nœud a exactement 2 fils.", "v": false, "why": "Au PLUS 2 fils : un nœud peut avoir 0, 1 ou 2 fils. « Exactement 2 » serait trop restrictif."},
+    {"q": "Le parcours infixe d'un ABR visite les valeurs dans l'ordre croissant.", "v": true, "why": "Grâce à la propriété gauche &lt; nœud &lt; droite, l'ordre infixe (gauche, racine, droite) produit les clés triées."},
+    {"q": "La recherche dans un ABR est toujours en $O(\\log n)$.", "v": false, "why": "Elle est en $O(h)$. $h \\approx \\log n$ seulement si l'arbre est équilibré ; un ABR dégénéré en peigne donne $O(n)$."},
+    {"q": "Le parcours en largeur d'un arbre s'implémente naturellement avec une pile (LIFO).", "v": false, "why": "Le parcours en largeur utilise une FILE (FIFO). La pile sert plutôt aux parcours en profondeur."},
+    {"q": "Un arbre vide est un arbre valide, qui sert de cas de base aux fonctions récursives sur les arbres.", "v": true, "why": "L'arbre vide (aucun nœud) est le cas d'arrêt naturel de la récursivité (taille 0, hauteur -1)."},
+    {"q": "Une branche est un chemin allant de la racine jusqu'à une feuille.", "v": true, "why": "Une branche relie la racine à une feuille en suivant les arêtes ; sa longueur contribue à la hauteur."},
+    {"q": "Dans un arbre binaire de recherche, insérer une nouvelle valeur peut se faire en $O(h)$.", "v": true, "why": "On descend depuis la racine en suivant la propriété d'ordre jusqu'à un emplacement vide : autant d'étapes que la hauteur, donc $O(h)$."},
+    {"q": "Le parcours suffixe traite la racine en premier.", "v": false, "why": "Le suffixe traite la racine en DERNIER (gauche, droite, racine). C'est le préfixe qui traite la racine en premier."}
+  ],
+  "qmethode": [
+    {
+      "q": "On veut récupérer toutes les clés d'un ABR déjà triées dans l'ordre croissant, sans trier ensuite. Quelle méthode choisir ?",
+      "opts": ["Un parcours infixe de l'ABR", "Un parcours préfixe puis un tri", "Un parcours en largeur", "Un parcours suffixe"],
+      "ok": 0,
+      "why": "Le parcours infixe d'un ABR fournit directement les valeurs triées : aucun tri supplémentaire n'est nécessaire."
+    },
+    {
+      "q": "On souhaite calculer la hauteur d'un arbre binaire. Quelle approche est la plus adaptée ?",
+      "opts": ["Une fonction récursive : 1 + max(hauteur(gauche), hauteur(droit)), avec arbre vide → -1", "Compter le nombre total de nœuds", "Faire un parcours en largeur et compter les nœuds", "Compter uniquement les feuilles"],
+      "ok": 0,
+      "why": "La hauteur se calcule récursivement : hauteur(vide) = -1, sinon 1 + max des hauteurs des deux sous-arbres. Compter les nœuds donne la taille, pas la hauteur."
+    },
+    {
+      "q": "On veut visiter les nœuds d'un arbre niveau par niveau, de gauche à droite. Quelle méthode utiliser ?",
+      "opts": ["Un parcours en profondeur récursif", "Un parcours en largeur avec une file", "Un parcours infixe", "Une recherche dichotomique"],
+      "ok": 1,
+      "why": "Le parcours en largeur, implémenté avec une file (FIFO), visite les nœuds niveau par niveau de gauche à droite."
+    },
+    {
+      "q": "On doit tester si une valeur appartient à un grand ensemble de nombres, avec des recherches très fréquentes. On envisage un ABR. Quelle condition garantit l'efficacité en $O(\\log n)$ ?",
+      "opts": ["Que l'ABR soit équilibré", "Que les valeurs soient toutes paires", "Que l'arbre soit un peigne", "Que la racine soit la plus petite valeur"],
+      "ok": 0,
+      "why": "La recherche est en $O(h)$ ; elle n'atteint $O(\\log n)$ que si l'arbre est équilibré (hauteur minimale). Un peigne donnerait $O(n)$."
+    },
+    {
+      "q": "On veut écrire une expression arithmétique sous forme postfixée (notation polonaise inverse) à partir de son arbre binaire d'expression. Quel parcours utiliser ?",
+      "opts": ["Le parcours suffixe (post-ordre)", "Le parcours préfixe", "Le parcours infixe", "Le parcours en largeur"],
+      "ok": 0,
+      "why": "Le parcours suffixe (gauche, droite, racine) traite les opérandes avant l'opérateur : il produit exactement la notation postfixée."
+    },
+    {
+      "q": "Pour compter le nombre de nœuds (la taille) d'un arbre binaire, quelle formule récursive appliquer ?",
+      "opts": ["taille(vide) = 0 ; sinon 1 + taille(gauche) + taille(droit)", "1 + max(taille(gauche), taille(droit))", "taille(gauche) × taille(droit)", "Le nombre de niveaux de l'arbre"],
+      "ok": 0,
+      "why": "On compte la racine (1) plus récursivement les nœuds des deux sous-arbres ; l'arbre vide compte 0. Le max donnerait la hauteur, pas la taille."
+    },
+    {
+      "q": "On insère successivement dans un ABR initialement vide les valeurs déjà triées 1, 2, 3, 4, 5. Que faut-il craindre ?",
+      "opts": ["Que l'arbre dégénère en peigne et que la recherche devienne $O(n)$", "Que les valeurs soient mal ordonnées", "Que le parcours infixe ne soit plus trié", "Que l'arbre devienne parfaitement équilibré"],
+      "ok": 0,
+      "why": "Insérer des valeurs déjà triées dans un ABR simple crée un peigne (chaque nœud n'a qu'un fils droit) de hauteur $n-1$ : la recherche dégénère en $O(n)$."
+    },
+    {
+      "q": "On veut vérifier qu'une valeur est présente dans un ABR. Quelle stratégie suit-on à chaque nœud ?",
+      "opts": ["Comparer à la clé du nœud puis descendre à gauche si plus petit, à droite si plus grand", "Parcourir tous les nœuds un par un", "Toujours descendre à gauche d'abord", "Faire un parcours en largeur complet"],
+      "ok": 0,
+      "why": "On exploite la propriété d'ordre de l'ABR : une comparaison oriente vers un seul sous-arbre, ce qui donne une recherche en $O(h)$ au lieu de tout parcourir."
+    }
+  ]
+}

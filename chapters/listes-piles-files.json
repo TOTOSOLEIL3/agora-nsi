@@ -1,0 +1,237 @@
+{
+  "id": "listes-piles-files",
+  "tag": "Structures de données",
+  "title": "Listes, piles et files",
+  "intro": "Une structure de données est une façon d'organiser des informations en mémoire. On distingue le <strong>type abstrait</strong> (l'interface : quelles opérations sont disponibles et ce qu'elles font) de l'<strong>implémentation</strong> (comment on les réalise concrètement, par exemple avec une liste Python). Trois structures linéaires sont au programme : la <strong>liste</strong> (accès indexé), la <strong>pile</strong> (LIFO, le dernier entré est le premier sorti) et la <strong>file</strong> (FIFO, le premier entré est le premier sorti).",
+  "objectifs": [
+    "Distinguer un type abstrait de données de son implémentation (interface &ne; réalisation).",
+    "Connaître l'interface d'une pile (LIFO) : empiler, dépiler, sommet, est_vide.",
+    "Connaître l'interface d'une file (FIFO) : enfiler, défiler, est_vide.",
+    "Implémenter pile et file en Python à l'aide d'une liste.",
+    "Citer les applications classiques : appels récursifs, « annuler », BFS, file d'attente.",
+    "Maîtriser les complexités des opérations de base."
+  ],
+  "cours": [
+    {
+      "t": "Type abstrait vs implémentation",
+      "d": "Un <strong>type abstrait de données</strong> (TAD) décrit un ensemble d'opérations et leur comportement, sans dire comment elles sont programmées : c'est le <em>quoi</em>, pas le <em>comment</em>. L'<strong>implémentation</strong> est un choix concret de réalisation (avec une liste, un tableau, une liste chaînée…). Un même TAD « pile » peut avoir plusieurs implémentations différentes, mais l'utilisateur n'en voit que l'interface. Cette séparation interface/implémentation permet de changer la réalisation sans modifier le code qui utilise la structure."
+    },
+    {
+      "t": "La liste : accès indexé",
+      "d": "La liste (ou tableau dynamique) range des éléments dans un ordre, chacun repéré par un <strong>indice</strong>. En Python, <code>t[i]</code> donne directement l'élément d'indice <code>i</code> en temps constant $O(1)$ : c'est l'<strong>accès indexé</strong>. Ajouter en fin avec <code>append</code> est amorti en $O(1)$, mais insérer ou supprimer en début ou au milieu coûte $O(n)$ car il faut décaler les éléments."
+    },
+    {
+      "t": "La pile (stack) — LIFO",
+      "d": "Une pile fonctionne en <strong>LIFO</strong> (<em>Last In, First Out</em>) : le dernier élément empilé est le premier dépilé, comme une pile d'assiettes. Opérations : <strong>empiler</strong> (push) ajoute au sommet, <strong>dépiler</strong> (pop) retire et renvoie le sommet, on peut consulter le <strong>sommet</strong> sans le retirer, et tester si la pile est <strong>vide</strong>. Applications : gestion des appels de fonctions (pile d'exécution), fonction « annuler » (Ctrl+Z), évaluation d'expressions, parcours en profondeur."
+    },
+    {
+      "t": "La file (queue) — FIFO",
+      "d": "Une file fonctionne en <strong>FIFO</strong> (<em>First In, First Out</em>) : le premier élément enfilé est le premier défilé, comme une file d'attente. Opérations : <strong>enfiler</strong> ajoute en <strong>queue</strong>, <strong>défiler</strong> retire et renvoie l'élément en <strong>tête</strong>, et tester si la file est vide. Applications : files d'attente (impression, serveur), gestion de tâches, et surtout le parcours en largeur (BFS) d'un graphe ou d'un arbre."
+    },
+    {
+      "t": "Implémentation en Python avec une liste",
+      "d": "On peut réaliser une pile avec une liste où le sommet est la fin : empiler = <code>p.append(x)</code>, dépiler = <code>p.pop()</code>, tous deux en $O(1)$. Pour une file, défiler avec <code>f.pop(0)</code> retire en tête mais coûte $O(n)$ (décalage de tous les éléments) ; en pratique on préfère <code>collections.deque</code> qui offre <code>append</code> et <code>popleft</code> en $O(1)$. Exemple de pile :<pre><code>pile = []\\npile.append(3)   # empiler\\npile.append(7)\\nsommet = pile[-1]  # consulter le sommet -> 7\\nx = pile.pop()     # depiler -> 7\\nvide = (len(pile) == 0)  # est_vide</code></pre>"
+    }
+  ],
+  "formulaireTitre": "Opérations & complexités",
+  "formulaire": [
+    ["Accès indexé liste <code>t[i]</code>", "$O(1)$"],
+    ["<code>append(x)</code> en fin de liste", "$O(1)$ amorti"],
+    ["Insertion/suppression en début/milieu", "$O(n)$"],
+    ["Pile : empiler (push) / dépiler (pop)", "$O(1)$"],
+    ["Pile : consulter le sommet", "$O(1)$"],
+    ["File avec <code>deque</code> : enfiler / défiler", "$O(1)$"],
+    ["File avec liste : <code>pop(0)</code> (défiler)", "$O(n)$"],
+    ["Tester est_vide (<code>len == 0</code>)", "$O(1)$"],
+    ["Pile = LIFO (Last In First Out)", "dernier entré, premier sorti"],
+    ["File = FIFO (First In First Out)", "premier entré, premier sorti"]
+  ],
+  "methodes": [
+    {
+      "t": "Implémenter une pile (avec une liste)",
+      "etapes": [
+        "Choisir le sommet = fin de la liste (indice -1).",
+        "empiler(x) : <code>pile.append(x)</code>.",
+        "depiler() : vérifier non vide, puis <code>return pile.pop()</code>.",
+        "sommet() : <code>return pile[-1]</code> sans retirer.",
+        "est_vide() : <code>return len(pile) == 0</code>."
+      ]
+    },
+    {
+      "t": "Implémenter une file (avec deque)",
+      "etapes": [
+        "Importer : <code>from collections import deque</code>.",
+        "Créer : <code>file = deque()</code>.",
+        "enfiler(x) : ajouter en queue avec <code>file.append(x)</code>.",
+        "defiler() : retirer la tête avec <code>file.popleft()</code> en $O(1)$.",
+        "Éviter <code>liste.pop(0)</code> sur une liste classique, qui est en $O(n)$."
+      ]
+    },
+    {
+      "t": "Choisir entre pile et file",
+      "etapes": [
+        "Repérer l'ordre voulu de traitement des éléments.",
+        "Si on doit ressortir d'abord le plus récemment ajouté : pile (LIFO).",
+        "Si on doit traiter dans l'ordre d'arrivée : file (FIFO).",
+        "Exemples LIFO : annuler, appels récursifs, parcours en profondeur.",
+        "Exemples FIFO : file d'attente, parcours en largeur (BFS)."
+      ]
+    }
+  ],
+  "annales": [
+    { "y": 2024, "s": "Implémentation d'une file avec deux piles et gestion d'une file d'attente", "loc": "Métropole" },
+    { "y": 2023, "s": "Structure de pile : empiler/dépiler et vérification d'un parenthésage correct", "loc": "Métropole" },
+    { "y": 2022, "s": "Type abstrait file appliqué à une simulation de file d'attente", "loc": "Centres étrangers" }
+  ],
+  "piege": "Ne confonds pas <strong>LIFO</strong> (pile : le dernier arrivé sort en premier) et <strong>FIFO</strong> (file : le premier arrivé sort en premier). Ne confonds pas non plus l'<strong>interface</strong> (les opérations disponibles : empiler, défiler…) avec l'<strong>implémentation</strong> (le code concret, par ex. une liste). Enfin, dépiler ou défiler une structure <strong>vide</strong> doit être traité comme un cas d'erreur : vérifie toujours est_vide avant.",
+  "qcm": [
+    {
+      "q": "Une pile (stack) fonctionne selon le principe :",
+      "opts": ["FIFO (premier entré, premier sorti)", "LIFO (dernier entré, premier sorti)", "accès aléatoire par indice", "tri automatique des éléments"],
+      "ok": 1,
+      "why": "Une pile est LIFO : le dernier élément empilé est le premier dépilé, comme une pile d'assiettes."
+    },
+    {
+      "q": "Une file (queue) fonctionne selon le principe :",
+      "opts": ["LIFO (dernier entré, premier sorti)", "tri par valeur croissante", "FIFO (premier entré, premier sorti)", "accès indexé en $O(1)$"],
+      "ok": 2,
+      "why": "Une file est FIFO : le premier enfilé est le premier défilé, comme une file d'attente."
+    },
+    {
+      "q": "Que désigne le « type abstrait de données » d'une pile ?",
+      "opts": ["Le code Python qui la réalise", "L'interface : les opérations et leur comportement, sans le détail de réalisation", "La quantité de mémoire utilisée", "La liste interne stockant les valeurs"],
+      "ok": 1,
+      "why": "Le type abstrait décrit le QUOI (les opérations et leur sens), pas le COMMENT (l'implémentation)."
+    },
+    {
+      "q": "Quelle est la complexité de l'accès indexé <code>t[i]</code> dans une liste Python ?",
+      "opts": ["$O(1)$", "$O(n)$", "$O(\\\\log n)$", "$O(n^2)$"],
+      "ok": 0,
+      "why": "L'accès direct par indice se fait en temps constant $O(1)$."
+    },
+    {
+      "q": "Pour une pile implémentée avec une liste (sommet = fin), quelle opération dépile ?",
+      "opts": ["<code>pile.pop(0)</code>", "<code>pile.append(x)</code>", "<code>pile.pop()</code>", "<code>pile[0]</code>"],
+      "ok": 2,
+      "why": "<code>pile.pop()</code> retire et renvoie le dernier élément (le sommet) en $O(1)$."
+    },
+    {
+      "q": "Quelle application repose naturellement sur une pile ?",
+      "opts": ["Le parcours en largeur (BFS) d'un graphe", "La gestion des appels de fonctions récursifs", "Une file d'attente d'impression", "Un tri fusion"],
+      "ok": 1,
+      "why": "Les appels de fonctions sont gérés par la pile d'exécution (LIFO) : le dernier appel revient en premier."
+    },
+    {
+      "q": "Quelle structure est utilisée pour le parcours en largeur (BFS) ?",
+      "opts": ["Une file (FIFO)", "Une pile (LIFO)", "Un dictionnaire trié", "Un arbre binaire de recherche"],
+      "ok": 0,
+      "why": "Le BFS visite les sommets dans l'ordre de découverte : on utilise une file (FIFO)."
+    },
+    {
+      "q": "Pourquoi préfère-t-on <code>collections.deque</code> à une liste pour une file ?",
+      "opts": ["deque trie automatiquement", "<code>popleft()</code> défile en $O(1)$ alors que <code>pop(0)</code> est en $O(n)$", "deque consomme moins de mémoire dans tous les cas", "deque interdit les doublons"],
+      "ok": 1,
+      "why": "Sur une liste, <code>pop(0)</code> décale tous les éléments ($O(n)$) ; <code>deque.popleft()</code> est en $O(1)$."
+    },
+    {
+      "q": "Que se passe-t-il si on dépile une pile vide sans précaution ?",
+      "opts": ["On obtient 0", "Cela crée une erreur (cas à gérer)", "La pile se remplit toute seule", "On obtient l'élément précédent"],
+      "ok": 1,
+      "why": "Dépiler une structure vide est une erreur : il faut tester est_vide avant d'appeler pop."
+    },
+    {
+      "q": "Dans une pile, l'opération qui lit le sommet sans le retirer :",
+      "opts": ["dépile et renvoie l'élément", "consulte le sommet en le laissant dans la pile", "vide la pile", "ajoute un élément"],
+      "ok": 1,
+      "why": "Consulter le sommet (peek) renvoie l'élément du dessus sans modifier la pile, en $O(1)$."
+    },
+    {
+      "q": "Insérer un élément au début d'une liste Python de taille $n$ coûte :",
+      "opts": ["$O(1)$", "$O(\\\\log n)$", "$O(n)$", "$O(n^2)$"],
+      "ok": 2,
+      "why": "Insérer en début oblige à décaler les $n$ éléments existants : c'est en $O(n)$."
+    },
+    {
+      "q": "Soit une pile vide. On empile A, B, C puis on dépile une fois. Quel élément sort ?",
+      "opts": ["A", "B", "C", "rien, la pile est vide"],
+      "ok": 2,
+      "why": "LIFO : le dernier empilé (C) est le premier dépilé."
+    }
+  ],
+  "flash": [
+    { "front": "Que signifie LIFO ?", "back": "Last In, First Out : le dernier entré est le premier sorti. C'est le principe de la <strong>pile</strong>." },
+    { "front": "Que signifie FIFO ?", "back": "First In, First Out : le premier entré est le premier sorti. C'est le principe de la <strong>file</strong>." },
+    { "front": "Opérations de base d'une pile ?", "back": "empiler (push), dépiler (pop), consulter le sommet, est_vide." },
+    { "front": "Opérations de base d'une file ?", "back": "enfiler (ajout en queue), défiler (retrait en tête), est_vide." },
+    { "front": "Différence entre type abstrait et implémentation ?", "back": "Le type abstrait = l'interface (les opérations et leur sens). L'implémentation = la réalisation concrète (ex. avec une liste)." },
+    { "front": "Complexité de l'accès indexé <code>t[i]</code> ?", "back": "$O(1)$ (temps constant)." },
+    { "front": "Comment empiler/dépiler avec une liste Python ?", "back": "empiler : <code>p.append(x)</code> ; dépiler : <code>p.pop()</code> ; les deux en $O(1)$." },
+    { "front": "Coût de <code>liste.pop(0)</code> ?", "back": "$O(n)$ : il faut décaler tous les éléments restants." },
+    { "front": "Quelle classe Python pour une file efficace ?", "back": "<code>collections.deque</code> : <code>append</code> (enfiler) et <code>popleft</code> (défiler) en $O(1)$." },
+    { "front": "Application typique d'une pile ?", "back": "Gestion des appels récursifs, fonction « annuler » (Ctrl+Z), parcours en profondeur, évaluation d'expressions." },
+    { "front": "Application typique d'une file ?", "back": "File d'attente, parcours en largeur (BFS) d'un graphe ou d'un arbre." },
+    { "front": "Comment tester si une pile/file est vide ?", "back": "<code>len(structure) == 0</code>, en $O(1)$." }
+  ],
+  "vraifaux": [
+    { "q": "Dans une pile, le premier élément empilé est le premier dépilé.", "v": false, "why": "Faux : une pile est LIFO. C'est le dernier empilé qui est dépilé en premier. Le FIFO est la file." },
+    { "q": "Une file fonctionne selon le principe FIFO.", "v": true, "why": "Vrai : premier entré, premier sorti, comme une file d'attente." },
+    { "q": "Le type abstrait et l'implémentation d'une structure sont la même chose.", "v": false, "why": "Faux : le type abstrait est l'interface (les opérations) ; l'implémentation est la réalisation concrète." },
+    { "q": "L'accès à un élément d'une liste par son indice se fait en $O(1)$.", "v": true, "why": "Vrai : l'accès indexé est en temps constant." },
+    { "q": "Sur une liste Python, <code>pop()</code> (en fin) et <code>pop(0)</code> (en début) ont la même complexité.", "v": false, "why": "Faux : <code>pop()</code> est en $O(1)$, mais <code>pop(0)</code> est en $O(n)$ à cause du décalage." },
+    { "q": "Une pile peut servir à gérer la fonction « annuler » (Ctrl+Z).", "v": true, "why": "Vrai : la dernière action effectuée est la première annulée, ce qui correspond au LIFO." },
+    { "q": "Le parcours en largeur (BFS) utilise une pile.", "v": false, "why": "Faux : le BFS utilise une file (FIFO). C'est le parcours en profondeur qui utilise une pile." },
+    { "q": "On peut dépiler une pile vide sans aucun problème.", "v": false, "why": "Faux : dépiler une structure vide est une erreur ; il faut tester est_vide avant." },
+    { "q": "<code>collections.deque</code> permet d'enfiler et défiler en $O(1)$.", "v": true, "why": "Vrai : <code>append</code> et <code>popleft</code> de deque sont en temps constant." },
+    { "q": "Un même type abstrait peut avoir plusieurs implémentations différentes.", "v": true, "why": "Vrai : par exemple une pile peut être réalisée avec une liste, un tableau ou une liste chaînée." }
+  ],
+  "qmethode": [
+    {
+      "q": "On veut une structure où l'on ressort toujours le dernier élément ajouté. Laquelle choisir ?",
+      "opts": ["Une pile (LIFO)", "Une file (FIFO)", "Un dictionnaire", "Un arbre binaire"],
+      "ok": 0,
+      "why": "« Dernier ajouté = premier sorti » correspond exactement au comportement LIFO d'une pile."
+    },
+    {
+      "q": "On simule une file d'attente où les clients sont servis dans l'ordre d'arrivée. Quelle structure ?",
+      "opts": ["Une pile (LIFO)", "Une file (FIFO)", "Une liste triée", "Un graphe"],
+      "ok": 1,
+      "why": "L'ordre d'arrivée respecté = FIFO, donc une file."
+    },
+    {
+      "q": "On doit défiler très souvent en tête. Quelle implémentation choisir pour rester efficace ?",
+      "opts": ["Une liste avec <code>pop(0)</code>", "Une liste avec <code>pop()</code>", "<code>collections.deque</code> avec <code>popleft()</code>", "Un dictionnaire"],
+      "ok": 2,
+      "why": "<code>deque.popleft()</code> est en $O(1)$, alors que <code>pop(0)</code> sur une liste est en $O(n)$."
+    },
+    {
+      "q": "Pour implémenter une pile avec une liste, comment réaliser « empiler » ?",
+      "opts": ["<code>liste.insert(0, x)</code>", "<code>liste.append(x)</code>", "<code>liste.pop()</code>", "<code>liste[0] = x</code>"],
+      "ok": 1,
+      "why": "On prend le sommet en fin de liste : empiler = <code>append</code>, en $O(1)$."
+    },
+    {
+      "q": "On veut parcourir un graphe en largeur (BFS). Quelle structure auxiliaire utiliser ?",
+      "opts": ["Une pile", "Une file", "Une liste triée", "Un tableau de hachage"],
+      "ok": 1,
+      "why": "Le BFS explore par niveaux successifs : on stocke les sommets à visiter dans une file (FIFO)."
+    },
+    {
+      "q": "On veut vérifier qu'une expression est bien parenthésée. Quelle structure est adaptée ?",
+      "opts": ["Une file", "Une pile", "Un dictionnaire", "Un arbre AVL"],
+      "ok": 1,
+      "why": "On empile chaque parenthèse ouvrante et on dépile à chaque fermante : c'est un usage classique de la pile."
+    },
+    {
+      "q": "Le code appelant ne doit pas dépendre de la réalisation interne d'une structure. Quel principe respecter ?",
+      "opts": ["Séparer l'interface (type abstrait) de l'implémentation", "Toujours utiliser une liste Python", "Stocker tout dans un dictionnaire", "Trier les données avant chaque opération"],
+      "ok": 0,
+      "why": "Séparer interface et implémentation permet de changer la réalisation sans toucher au code utilisateur."
+    },
+    {
+      "q": "On gère le bouton « précédent » d'un navigateur (revenir à la page d'avant). Quelle structure ?",
+      "opts": ["Une file (FIFO)", "Une pile (LIFO)", "Une liste triée", "Un graphe orienté"],
+      "ok": 1,
+      "why": "On revient à la dernière page visitée d'abord : comportement LIFO, donc une pile."
+    }
+  ]
+}

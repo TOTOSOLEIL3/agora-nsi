@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AGORA NSI — Révise le bac de NSI en jouant</title>
+  <meta name="description" content="Révise le bac de spécialité NSI (Terminale générale) en jouant : fiches de cours, mini-jeux sur l'algorithmique, les structures de données, la POO, les bases de données, les réseaux. Gratuit, sans pub.">
+  <meta name="theme-color" content="#f4eddd">
+  <meta property="og:title" content="AGORA NSI — Révise le bac de NSI en jouant 💻">
+  <meta property="og:description" content="QCM, flashcards, vrai/faux, quelle méthode : des mini-jeux pour réviser tout le programme de NSI Terminale.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_FR">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="AGORA NSI">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💻</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gloock&family=Karla:ital,wght@0,400;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+
+  <!-- KaTeX : rendu de la complexité (O(n²)…) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+
+  <link rel="stylesheet" href="styles.css?v=1">
+  <link rel="stylesheet" href="nsi.css?v=1">
+</head>
+<body>
+
+  <header class="site-header">
+    <button class="logo" data-nav="home" aria-label="Retour à l'accueil">
+      <span class="owl">💻</span> AGORA <span class="logo-sub">nsi</span>
+    </button>
+    <nav class="topnav">
+      <button data-jump="chapitres">Chapitres</button>
+      <a href="https://totosoleil3.github.io/agora-maths/" class="cross-link">↔ Maths</a>
+      <a href="https://agora-philo.fr" class="cross-link">↔ Philo</a>
+    </nav>
+    <div class="hud">
+      <span class="level-name" id="hud-level">Débutant·e</span>
+      <span class="xp-pill"><strong id="hud-xp">0</strong> XP</span>
+    </div>
+  </header>
+
+  <!-- ============ ACCUEIL ============ -->
+  <main id="view-home" class="view active">
+
+    <section class="hero">
+      <span class="bg-quote left" aria-hidden="true">{</span>
+      <span class="bg-quote right" aria-hidden="true">}</span>
+      <span class="stamp s1">100% gratuit</span>
+      <span class="stamp s2">Sans pub</span>
+      <span class="stamp s3">NSI · Tle générale</span>
+
+      <span class="surtitre">L'arène du code · Bac de NSI</span>
+      <h1>Révise tout le programme <span class="accent">en jouant<svg viewBox="0 0 300 20" preserveAspectRatio="none"><path d="M5 14 Q 75 4, 150 11 T 295 9"/></svg></span></h1>
+      <p class="pitch">14 chapitres, 4 mini-jeux chacun : QCM, flashcards, vrai/faux et « quelle méthode ? ». Pour que la récursivité, les arbres, le SQL et la complexité $O(n\log n)$ deviennent des réflexes.</p>
+      <div class="cta">
+        <a class="btn primary" href="#chapitres">Choisir un chapitre ↓</a>
+        <span class="countdown mono" id="countdown"></span>
+      </div>
+    </section>
+
+    <div class="demo-band mono">
+      ✅ Tout le programme de <strong>NSI Terminale générale</strong> (réforme 2019) · 14 chapitres · des centaines de questions
+    </div>
+
+    <section class="games" id="howto">
+      <div class="game-type-row">
+        <span class="game-type">⚙️ QCM</span>
+        <span class="game-type">🃏 Flashcards</span>
+        <span class="game-type">⚖️ Vrai / Faux</span>
+        <span class="game-type">🧭 Quelle méthode ?</span>
+      </div>
+    </section>
+
+    <section class="games" id="chapitres">
+      <div class="section-head">
+        <h2>Les chapitres</h2>
+        <span class="rule"></span>
+        <span class="mono">14 chapitres · clique pour la fiche + les jeux</span>
+      </div>
+      <div class="game-grid" id="chap-grid"></div>
+    </section>
+
+    <section class="games" id="melange">
+      <div class="section-head">
+        <h2>Le défi</h2>
+        <span class="rule"></span>
+        <span class="mono">tout le programme mélangé</span>
+      </div>
+      <div class="game-grid">
+        <button class="game-card mix-card" data-nav="play:mix:all">
+          <span class="pictogram">🎰</span>
+          <span class="num">LE GRAND MÉLANGE</span>
+          <h3>12 questions, tous chapitres</h3>
+          <p>Un tirage au sort dans les 14 chapitres : algo, structures de données, SQL, réseaux… le vrai test avant le jour J.</p>
+          <span class="best">★ Record toutes catégories</span>
+        </button>
+
+        <div class="game-card soon-card">
+          <span class="pictogram">🔜</span>
+          <span class="num">BIENTÔT</span>
+          <h3>Classement & battles</h3>
+          <p>Le classement entre potes et les duels en temps réel (comme sur AGORA philo) arrivent ensuite.</p>
+          <span class="best">En préparation</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ FICHE ============ -->
+  <main id="view-fiche" class="view">
+    <div class="fiche-shell" id="fiche-stage"></div>
+  </main>
+
+  <!-- ============ VUE DE JEU ============ -->
+  <main id="view-game" class="view">
+    <div class="game-shell">
+      <div class="game-topbar">
+        <button class="btn ghost" data-nav="home">← Quitter</button>
+        <h2 id="game-title"></h2>
+        <div class="progress-meta">
+          <span id="game-counter"></span>
+          <span class="streak" id="game-streak"></span>
+        </div>
+      </div>
+      <div class="progress-track"><div class="fill" id="game-progress"></div></div>
+      <div id="game-stage"></div>
+    </div>
+  </main>
+
+  <footer>
+    <p class="quote">« Les vrais programmeurs ne documentent pas. Si c'était dur à écrire, ça doit être dur à comprendre. »</p>
+    <p class="who">— proverbe geek (à ne surtout pas appliquer au bac 😉)</p>
+    <p class="madeby">AGORA NSI · révision du bac de NSI · fait avec 💻 et zéro publicité</p>
+  </footer>
+
+  <script src="data-nsi.js?v=1"></script>
+  <script src="app-nsi.js?v=1"></script>
+</body>
+</html>

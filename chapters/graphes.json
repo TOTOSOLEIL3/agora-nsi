@@ -1,0 +1,226 @@
+{
+  "id": "graphes",
+  "tag": "Structures de données",
+  "title": "Graphes",
+  "intro": "Un graphe modélise des objets (les <b>sommets</b>) reliés par des relations (les <b>arêtes</b>) : réseaux sociaux, routes, pages web, labyrinthes... Au bac NSI, on attend que tu saches le <b>vocabulaire</b>, les deux <b>représentations</b> (matrice et liste d'adjacence) et surtout les deux <b>parcours</b> : en largeur (BFS, avec une file) et en profondeur (DFS, avec une pile ou la récursivité). Mémo central : <b>BFS = file</b>, <b>DFS = pile</b>.",
+  "objectifs": [
+    "Maîtriser le vocabulaire : sommet, arête, orienté/non orienté, pondéré, degré, voisins, chemin, cycle, connexe.",
+    "Représenter un graphe par une matrice d'adjacence ET par une liste d'adjacence (dictionnaire), et comparer leur coût mémoire.",
+    "Implémenter le parcours en largeur (BFS) avec une file et comprendre qu'il donne le plus court chemin en nombre d'arêtes.",
+    "Implémenter le parcours en profondeur (DFS) avec une pile ou par récursivité.",
+    "Appliquer un parcours pour tester l'accessibilité, détecter un cycle ou trouver un chemin entre deux sommets."
+  ],
+  "cours": [
+    {
+      "t": "Vocabulaire de base",
+      "d": "Un <b>graphe</b> est un ensemble de <b>sommets</b> (ou nœuds) reliés par des <b>arêtes</b>. Dans un graphe <b>non orienté</b>, une arête {A, B} relie A et B dans les deux sens (relation symétrique, ex. « être ami avec »). Dans un graphe <b>orienté</b>, un <b>arc</b> A&rarr;B va de A vers B seulement (ex. « suivre » sur un réseau social). Un graphe est <b>pondéré</b> quand chaque arête porte un poids (distance, coût, durée). Le <b>degré</b> d'un sommet est son nombre de voisins (pour un graphe orienté on distingue degré entrant et degré sortant). Deux sommets reliés par une arête sont <b>voisins</b> ou <b>adjacents</b>."
+    },
+    {
+      "t": "Chemin, cycle, connexité",
+      "d": "Un <b>chemin</b> est une suite de sommets consécutifs reliés par des arêtes ; sa <b>longueur</b> est le nombre d'arêtes parcourues. Un <b>cycle</b> est un chemin qui revient à son sommet de départ sans réutiliser deux fois la même arête. Un graphe non orienté est <b>connexe</b> s'il existe un chemin entre n'importe quelle paire de sommets (tout est « d'un seul tenant »). Tester la connexité revient à lancer un parcours depuis un sommet et vérifier qu'on atteint bien tous les autres."
+    },
+    {
+      "t": "Représentation 1 : matrice d'adjacence",
+      "d": "On numérote les $n$ sommets de $0$ à $n-1$ et on construit une matrice $M$ de taille $n \\times n$ où $M[i][j] = 1$ s'il existe une arête de $i$ vers $j$, sinon $0$ (on met le poids à la place du 1 si le graphe est pondéré). Pour un graphe non orienté la matrice est <b>symétrique</b> ($M[i][j] = M[j][i]$). <b>Avantage</b> : tester si $i$ et $j$ sont voisins se fait en $O(1)$. <b>Inconvénient</b> : elle occupe toujours $O(n^2)$ cases, ce qui est très coûteux pour un graphe <b>creux</b> (peu d'arêtes) : 1000 sommets &rarr; un million de cases même presque vides.\n<pre><code>M = [\n    [0, 1, 1, 0],\n    [1, 0, 0, 1],\n    [1, 0, 0, 1],\n    [0, 1, 1, 0],\n]</code></pre>"
+    },
+    {
+      "t": "Représentation 2 : liste d'adjacence",
+      "d": "À chaque sommet on associe la <b>liste de ses voisins</b>. En Python on utilise typiquement un <b>dictionnaire</b> dont les clés sont les sommets et les valeurs la liste de leurs voisins. <b>Avantage</b> : on ne stocke que les arêtes existantes, soit $O(n + a)$ en mémoire (avec $a$ le nombre d'arêtes) — idéal pour les graphes creux. <b>Inconvénient</b> : tester si $i$ et $j$ sont voisins demande de parcourir la liste de $i$.\n<pre><code>G = {\n    \"A\": [\"B\", \"C\"],\n    \"B\": [\"A\", \"D\"],\n    \"C\": [\"A\", \"D\"],\n    \"D\": [\"B\", \"C\"],\n}</code></pre>"
+    },
+    {
+      "t": "Parcours en largeur (BFS) et en profondeur (DFS)",
+      "d": "Parcourir un graphe = visiter tous les sommets atteignables depuis un départ, sans tourner en rond. On marque donc les sommets <b>déjà visités</b>. Le <b>parcours en largeur</b> (BFS, <i>Breadth-First Search</i>) utilise une <b>FILE</b> (FIFO) : on explore <b>niveau par niveau</b>, d'abord les voisins directs, puis leurs voisins, etc. Conséquence clé : dans un graphe non pondéré, BFS trouve le <b>plus court chemin en nombre d'arêtes</b>. Le <b>parcours en profondeur</b> (DFS, <i>Depth-First Search</i>) utilise une <b>PILE</b> (LIFO) — ou la <b>récursivité</b>, qui s'appuie sur la pile d'appels : on s'enfonce le plus loin possible avant de revenir en arrière. Les deux parcours servent à tester l'accessibilité, la connexité ou détecter un cycle."
+    }
+  ],
+  "formulaireTitre": "Représentations, parcours et codes essentiels",
+  "formulaire": [
+    ["Matrice d'adjacence : taille mémoire", "$O(n^2)$, $M[i][j]=1$ si arête $i\\to j$"],
+    ["Liste d'adjacence : taille mémoire", "$O(n + a)$ ($a$ = nombre d'arêtes)"],
+    ["Tester une arête : matrice / liste", "$O(1)$ / $O(\\deg(i))$"],
+    ["BFS — structure utilisée", "une FILE (FIFO), explore niveau par niveau"],
+    ["DFS — structure utilisée", "une PILE (LIFO) ou la récursivité"],
+    ["BFS dans un graphe non pondéré", "donne le plus court chemin en nb d'arêtes"],
+    ["Complexité BFS / DFS (liste d'adj.)", "$O(n + a)$"],
+    ["Graphe non orienté : arêtes / degrés", "$\\sum \\deg = 2 \\times$ (nombre d'arêtes)"],
+    ["File en Python (efficace)", "<code>from collections import deque</code> ; <code>popleft()</code>"],
+    ["Pile en Python", "une liste : <code>pile.append(x)</code> / <code>pile.pop()</code>"]
+  ],
+  "methodes": [
+    {
+      "t": "Parcours en largeur (BFS) avec une file",
+      "etapes": [
+        "Créer une file contenant le sommet de départ et un ensemble <code>vus</code> contenant ce départ.",
+        "Tant que la file n'est pas vide : défiler un sommet <code>s</code> avec <code>popleft()</code> et le traiter.",
+        "Pour chaque voisin de <code>s</code> non encore dans <code>vus</code> : l'ajouter à <code>vus</code> et l'enfiler.",
+        "Code type :\n<pre><code>from collections import deque\n\ndef bfs(G, depart):\n    vus = {depart}\n    file = deque([depart])\n    ordre = []\n    while file:\n        s = file.popleft()\n        ordre.append(s)\n        for v in G[s]:\n            if v not in vus:\n                vus.add(v)\n                file.append(v)\n    return ordre</code></pre>"
+      ]
+    },
+    {
+      "t": "Parcours en profondeur (DFS) récursif",
+      "etapes": [
+        "Utiliser un ensemble <code>vus</code> partagé entre les appels (passé en paramètre).",
+        "Marquer le sommet courant comme vu, puis le traiter.",
+        "Rappeler la fonction sur chaque voisin non encore vu.",
+        "Code type :\n<pre><code>def dfs(G, s, vus=None):\n    if vus is None:\n        vus = set()\n    vus.add(s)\n    for v in G[s]:\n        if v not in vus:\n            dfs(G, v, vus)\n    return vus</code></pre>"
+      ]
+    },
+    {
+      "t": "Tester l'accessibilité / l'existence d'un chemin",
+      "etapes": [
+        "Lancer un parcours (BFS ou DFS) depuis le sommet de départ.",
+        "Récupérer l'ensemble des sommets visités.",
+        "L'arrivée est accessible si elle appartient à cet ensemble ; le graphe est connexe si l'ensemble contient TOUS les sommets."
+      ]
+    }
+  ],
+  "annales": [
+    {"y": 2024, "s": "Épreuve pratique : implémenter une classe Graphe par liste d'adjacence puis un parcours en largeur (BFS) avec une file.", "loc": "Métropole"},
+    {"y": 2023, "s": "Modélisation par graphe (réseau / labyrinthe) : matrice d'adjacence, recherche de voisins et d'un chemin entre deux sommets.", "loc": "Métropole"},
+    {"y": 2022, "s": "Représentation d'un graphe et parcours en profondeur (DFS) récursif pour tester l'accessibilité.", "loc": "Centres étrangers"}
+  ],
+  "piege": "Le piège n°1 : inverser les structures des parcours. <b>BFS = FILE</b> (largeur, niveau par niveau, plus court chemin) ; <b>DFS = PILE</b> ou récursivité (profondeur). Ne les échange jamais ! Autre piège : oublier de marquer les sommets visités &rarr; le parcours tourne en boucle infinie sur les cycles. Enfin, ne confonds pas <b>orienté</b> (arc à sens unique A&rarr;B) et <b>non orienté</b> (arête à double sens), et n'oublie pas qu'une matrice d'adjacence coûte $O(n^2)$ même pour un graphe creux : préfère alors la liste d'adjacence.",
+  "qcm": [
+    {
+      "q": "Quelle structure de données est utilisée par le parcours en largeur (BFS) ?",
+      "opts": ["Une pile (LIFO)", "Une file (FIFO)", "Un dictionnaire trié", "Un arbre binaire"],
+      "ok": 1,
+      "why": "Le BFS explore niveau par niveau : on enfile les voisins et on les défile dans l'ordre d'arrivée, ce qui correspond à une file (FIFO)."
+    },
+    {
+      "q": "Quel parcours utilise une pile (ou la récursivité) ?",
+      "opts": ["Le parcours en profondeur (DFS)", "Le parcours en largeur (BFS)", "Le tri fusion", "La recherche dichotomique"],
+      "ok": 0,
+      "why": "Le DFS s'enfonce le plus loin possible avant de revenir : il s'appuie sur une pile (LIFO), ou sur la pile d'appels via la récursivité."
+    },
+    {
+      "q": "Dans un graphe NON pondéré, quel parcours donne le plus court chemin en nombre d'arêtes ?",
+      "opts": ["Le DFS récursif", "Le DFS itératif", "Le BFS", "Aucun des deux"],
+      "ok": 2,
+      "why": "Le BFS explore par couches de distance croissante : le premier moment où il atteint un sommet correspond au plus petit nombre d'arêtes."
+    },
+    {
+      "q": "Combien de cases occupe la matrice d'adjacence d'un graphe à $n$ sommets ?",
+      "opts": ["$n$", "$2n$", "$n^2$", "$n \\times a$ avec $a$ le nombre d'arêtes"],
+      "ok": 2,
+      "why": "La matrice est de taille $n \\times n$, soit $n^2$ cases, qu'il y ait beaucoup ou peu d'arêtes."
+    },
+    {
+      "q": "Pour un graphe CREUX (peu d'arêtes), quelle représentation est la plus économe en mémoire ?",
+      "opts": ["La matrice d'adjacence", "La liste d'adjacence", "Les deux occupent autant", "Cela dépend du sommet de départ"],
+      "ok": 1,
+      "why": "La liste d'adjacence ne stocke que les arêtes existantes ($O(n+a)$), alors que la matrice occupe toujours $O(n^2)$ même pour un graphe creux."
+    },
+    {
+      "q": "Dans la matrice d'adjacence d'un graphe NON orienté, que peut-on dire ?",
+      "opts": ["Elle est toujours diagonale", "Elle est symétrique : $M[i][j]=M[j][i]$", "Elle ne contient que des 1", "Elle est de taille $n \\times a$"],
+      "ok": 1,
+      "why": "Une arête non orientée relie i et j dans les deux sens, donc $M[i][j]=M[j][i]$ : la matrice est symétrique."
+    },
+    {
+      "q": "Qu'est-ce que le degré d'un sommet dans un graphe non orienté ?",
+      "opts": ["Le nombre de cycles qui le traversent", "Le nombre de ses voisins (arêtes incidentes)", "Sa distance au sommet de départ", "Son numéro dans la matrice"],
+      "ok": 1,
+      "why": "Le degré d'un sommet est son nombre d'arêtes incidentes, c'est-à-dire son nombre de voisins."
+    },
+    {
+      "q": "En Python, quelle structure représente le plus naturellement une liste d'adjacence ?",
+      "opts": ["Un dictionnaire {sommet : [voisins]}", "Un entier", "Une chaîne de caractères", "Un tuple unique"],
+      "ok": 0,
+      "why": "On associe à chaque sommet la liste de ses voisins : un dictionnaire dont les clés sont les sommets convient parfaitement."
+    },
+    {
+      "q": "Pourquoi faut-il marquer les sommets déjà visités lors d'un parcours ?",
+      "opts": ["Pour accélérer l'affichage", "Pour éviter de boucler indéfiniment sur les cycles", "Pour économiser la matrice", "Pour rendre le graphe orienté"],
+      "ok": 1,
+      "why": "Sans marquage, un cycle ferait revisiter sans fin les mêmes sommets : le parcours ne se terminerait jamais."
+    },
+    {
+      "q": "Un graphe non orienté est dit CONNEXE lorsque :",
+      "opts": ["Il possède au moins un cycle", "Il existe un chemin entre toute paire de sommets", "Sa matrice est pleine de 1", "Tous les sommets ont le même degré"],
+      "ok": 1,
+      "why": "La connexité signifie qu'on peut relier n'importe quels deux sommets par un chemin : le graphe est « d'un seul tenant »."
+    },
+    {
+      "q": "Dans un graphe ORIENTÉ, un arc A&rarr;B signifie que :",
+      "opts": ["On peut aller de A vers B et de B vers A", "On peut aller de A vers B seulement", "A et B sont identiques", "A et B ne sont pas voisins"],
+      "ok": 1,
+      "why": "Un arc est à sens unique : A&rarr;B autorise le passage de A vers B, mais pas l'inverse sauf s'il existe aussi l'arc B&rarr;A."
+    },
+    {
+      "q": "Avec une liste d'adjacence, quelle est la complexité d'un parcours BFS ou DFS complet ?",
+      "opts": ["$O(1)$", "$O(n^2)$", "$O(n + a)$", "$O(2^n)$"],
+      "ok": 2,
+      "why": "Chaque sommet est visité une fois et chaque arête examinée une fois : la complexité est $O(n + a)$ avec la liste d'adjacence."
+    }
+  ],
+  "flash": [
+    {"front": "Quelle structure utilise le BFS ?", "back": "Une FILE (FIFO) : on explore niveau par niveau."},
+    {"front": "Quelle structure utilise le DFS ?", "back": "Une PILE (LIFO), ou la récursivité (pile d'appels)."},
+    {"front": "Que veulent dire BFS et DFS ?", "back": "BFS = Breadth-First Search (largeur) ; DFS = Depth-First Search (profondeur)."},
+    {"front": "Quel parcours donne le plus court chemin (en nb d'arêtes) dans un graphe non pondéré ?", "back": "Le BFS (parcours en largeur)."},
+    {"front": "Taille mémoire d'une matrice d'adjacence ?", "back": "$O(n^2)$ : une matrice $n \\times n$, même pour un graphe creux."},
+    {"front": "Taille mémoire d'une liste d'adjacence ?", "back": "$O(n + a)$ : on ne stocke que les arêtes existantes."},
+    {"front": "Degré d'un sommet ?", "back": "Son nombre de voisins (arêtes incidentes)."},
+    {"front": "Graphe orienté vs non orienté ?", "back": "Orienté : arc à sens unique A&rarr;B. Non orienté : arête à double sens."},
+    {"front": "Qu'est-ce qu'un graphe connexe ?", "back": "Un graphe où il existe un chemin entre toute paire de sommets."},
+    {"front": "Comment représenter une liste d'adjacence en Python ?", "back": "Un dictionnaire : <code>{sommet : [voisins]}</code>."},
+    {"front": "Pourquoi marquer les sommets visités ?", "back": "Pour ne pas boucler indéfiniment sur les cycles."},
+    {"front": "Comment tester l'accessibilité d'un sommet ?", "back": "Lancer BFS/DFS depuis le départ et vérifier qu'il est dans les sommets visités."}
+  ],
+  "vraifaux": [
+    {"q": "Le parcours en largeur (BFS) utilise une file.", "v": true, "why": "Vrai : la file (FIFO) permet d'explorer les sommets niveau par niveau."},
+    {"q": "Le parcours en profondeur (DFS) utilise une file.", "v": false, "why": "Faux : le DFS utilise une PILE (LIFO) ou la récursivité, pas une file."},
+    {"q": "Dans un graphe non pondéré, le BFS donne le plus court chemin en nombre d'arêtes.", "v": true, "why": "Vrai : le BFS explore par distances croissantes, donc il atteint chaque sommet par le chemin le plus court."},
+    {"q": "La matrice d'adjacence d'un graphe à n sommets occupe toujours $n^2$ cases.", "v": true, "why": "Vrai : elle est de taille $n \\times n$, indépendamment du nombre d'arêtes."},
+    {"q": "Pour un graphe creux, la matrice d'adjacence est plus économe que la liste d'adjacence.", "v": false, "why": "Faux : pour un graphe creux, la liste d'adjacence ($O(n+a)$) est bien plus économe que la matrice ($O(n^2)$)."},
+    {"q": "Dans un graphe non orienté, la matrice d'adjacence est symétrique.", "v": true, "why": "Vrai : une arête {i, j} donne $M[i][j]=M[j][i]=1$."},
+    {"q": "Un arc A&rarr;B dans un graphe orienté permet d'aller aussi de B vers A.", "v": false, "why": "Faux : un arc est à sens unique ; il faudrait l'arc B&rarr;A pour le sens inverse."},
+    {"q": "Sans marquage des sommets visités, un parcours peut boucler indéfiniment sur un cycle.", "v": true, "why": "Vrai : c'est pour cela qu'on garde un ensemble des sommets déjà vus."},
+    {"q": "Un graphe connexe possède forcément un cycle.", "v": false, "why": "Faux : un arbre est connexe et n'a aucun cycle. Connexité et présence de cycle sont indépendantes."},
+    {"q": "Tester si deux sommets sont voisins est en $O(1)$ avec une matrice d'adjacence.", "v": true, "why": "Vrai : il suffit de lire $M[i][j]$, un accès direct en temps constant."}
+  ],
+  "qmethode": [
+    {
+      "q": "On veut trouver le plus court chemin (en nombre d'arêtes) d'un sommet à un autre dans un graphe non pondéré. Quel parcours choisir ?",
+      "opts": ["Un parcours en largeur (BFS)", "Un parcours en profondeur (DFS)", "Un tri rapide", "Une recherche dichotomique"],
+      "ok": 0,
+      "why": "Le BFS explore par distances croissantes : il garantit le plus court chemin en nombre d'arêtes dans un graphe non pondéré."
+    },
+    {
+      "q": "Le graphe a très peu d'arêtes mais des milliers de sommets. Quelle représentation choisir pour économiser la mémoire ?",
+      "opts": ["La liste d'adjacence", "La matrice d'adjacence", "Une seule grande chaîne de caractères", "Un seul entier"],
+      "ok": 0,
+      "why": "Pour un graphe creux, la liste d'adjacence ($O(n+a)$) évite de gaspiller le $O(n^2)$ d'une matrice presque vide."
+    },
+    {
+      "q": "On veut implémenter un DFS très simplement, sans gérer explicitement de structure de données. Quelle approche ?",
+      "opts": ["La récursivité (la pile d'appels fait le travail)", "Une boucle avec une file", "Un dictionnaire trié par degré", "Une matrice triangulaire"],
+      "ok": 0,
+      "why": "La récursivité s'appuie sur la pile d'appels du programme, qui joue le rôle de la pile du DFS : c'est l'écriture la plus concise."
+    },
+    {
+      "q": "On veut savoir si un graphe non orienté est connexe. Quelle méthode ?",
+      "opts": ["Lancer un parcours depuis un sommet et vérifier qu'on atteint tous les autres", "Compter les arêtes uniquement", "Trier les sommets par numéro", "Vérifier que la matrice est carrée"],
+      "ok": 0,
+      "why": "Si un seul parcours (BFS ou DFS) atteint tous les sommets, le graphe est connexe ; sinon il a plusieurs composantes."
+    },
+    {
+      "q": "On doit tester très souvent si deux sommets précis sont reliés, dans un graphe dense. Quelle représentation privilégier ?",
+      "opts": ["La matrice d'adjacence (test en $O(1)$)", "La liste d'adjacence (test en $O(\\deg)$)", "Une pile", "Une file"],
+      "ok": 0,
+      "why": "La matrice permet de lire $M[i][j]$ en $O(1)$ ; pour un graphe dense, son coût mémoire $O(n^2)$ est de toute façon justifié."
+    },
+    {
+      "q": "Dans un labyrinthe modélisé par un graphe, on cherche la sortie en le moins de déplacements possible. Quel parcours ?",
+      "opts": ["BFS (plus court chemin en nombre d'arêtes)", "DFS récursif", "Tri par insertion", "Parcours infixe d'un arbre"],
+      "ok": 0,
+      "why": "Chaque déplacement = une arête. Le BFS donne le chemin le plus court en nombre d'arêtes, donc le moins de déplacements."
+    },
+    {
+      "q": "On veut explorer toutes les pages atteignables depuis une page web (graphe orienté) sans se soucier de l'ordre ni du plus court chemin. Quelle méthode suffit ?",
+      "opts": ["Un parcours (DFS ou BFS) en marquant les pages visitées", "Trier les pages par titre", "Calculer la matrice puis l'inverser", "Compter seulement les degrés"],
+      "ok": 0,
+      "why": "Un simple parcours avec marquage visite une fois chaque sommet accessible ; le choix BFS/DFS importe peu si l'ordre n'est pas demandé."
+    }
+  ]
+}

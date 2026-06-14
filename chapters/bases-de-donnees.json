@@ -1,0 +1,230 @@
+{
+  "id": "bases-de-donnees",
+  "tag": "Bases de données",
+  "title": "Bases de données & SQL",
+  "intro": "Une base de données relationnelle organise l'information dans des tables (relations) reliées entre elles par des clés. Le langage SQL permet d'interroger et de modifier ces données. C'est un chapitre très souvent tombé au bac : maîtriser <code>SELECT</code>, les jointures et les agrégations rapporte beaucoup de points faciles.",
+  "objectifs": [
+    "Connaître le vocabulaire du modèle relationnel : relation/table, attribut/colonne, enregistrement/ligne, domaine.",
+    "Comprendre le rôle d'une clé primaire (identifiant unique, non NULL) et d'une clé étrangère (intégrité référentielle).",
+    "Écrire des requêtes d'interrogation : <code>SELECT … FROM … WHERE</code>, <code>ORDER BY</code>, <code>DISTINCT</code>.",
+    "Utiliser les fonctions d'agrégation et le regroupement : <code>COUNT</code>, <code>SUM</code>, <code>AVG</code>, <code>MIN</code>, <code>MAX</code>, <code>GROUP BY</code>, <code>HAVING</code>.",
+    "Écrire une jointure entre deux tables avec <code>JOIN … ON …</code>.",
+    "Modifier les données : <code>INSERT INTO</code>, <code>UPDATE … SET</code>, <code>DELETE FROM</code>."
+  ],
+  "cours": [
+    {
+      "t": "Le modèle relationnel",
+      "d": "Une base de données relationnelle est un ensemble de <b>relations</b> (les tables). Chaque table a des <b>attributs</b> (les colonnes, chacune avec un <b>domaine</b> = type de valeurs autorisées : entier, texte, date…) et des <b>enregistrements</b> (les lignes, aussi appelés n-uplets ou tuples). Exemple : une table <code>Eleve(id, nom, classe)</code> a trois attributs ; chaque ligne décrit un élève."
+    },
+    {
+      "t": "Clé primaire",
+      "d": "La <b>clé primaire</b> est un attribut (ou un groupe d'attributs) qui identifie de façon <b>unique</b> chaque enregistrement de la table. Deux lignes ne peuvent pas avoir la même valeur de clé primaire, et cette valeur ne peut <b>jamais être NULL</b>. Souvent c'est un identifiant numérique, ex. <code>id</code>."
+    },
+    {
+      "t": "Clé étrangère et intégrité référentielle",
+      "d": "Une <b>clé étrangère</b> est un attribut d'une table qui <b>référence la clé primaire d'une autre table</b>. Elle crée le lien entre les tables. L'<b>intégrité référentielle</b> impose que toute valeur de clé étrangère existe bien comme clé primaire dans la table référencée : on ne peut pas réserver un livre dont l'<code>id</code> n'existe pas dans la table <code>Livre</code>."
+    },
+    {
+      "t": "Le SGBD",
+      "d": "Le <b>SGBD</b> (Système de Gestion de Base de Données, ex. SQLite, PostgreSQL, MySQL) est le logiciel qui stocke les données, exécute les requêtes SQL, contrôle les contraintes (clés, types, unicité), gère l'accès simultané de plusieurs utilisateurs et garantit la cohérence des données. L'utilisateur ne manipule jamais les fichiers directement : il passe par le SGBD via SQL."
+    },
+    {
+      "t": "Le langage SQL",
+      "d": "<b>SQL</b> (Structured Query Language) est le langage standard pour interroger et modifier une base relationnelle. La requête de base est <code>SELECT colonnes FROM table WHERE condition</code>. On peut trier (<code>ORDER BY</code>), supprimer les doublons (<code>DISTINCT</code>), regrouper (<code>GROUP BY</code>) et relier des tables (<code>JOIN</code>). Attention : le test d'égalité s'écrit avec un seul <code>=</code>."
+    }
+  ],
+  "formulaireTitre": "Mémo SQL",
+  "formulaire": [
+    ["<code>SELECT nom FROM Eleve WHERE classe = 'TG1'</code>", "Sélectionner certaines colonnes selon une condition"],
+    ["<code>SELECT * FROM Eleve ORDER BY nom</code>", "Tout sélectionner et trier par nom (croissant ; <code>DESC</code> pour décroissant)"],
+    ["<code>SELECT DISTINCT classe FROM Eleve</code>", "Lister les valeurs sans doublon"],
+    ["<code>SELECT COUNT(*) FROM Eleve</code>", "Compter le nombre de lignes"],
+    ["<code>SELECT classe, AVG(note) FROM Eleve GROUP BY classe</code>", "Moyenne par groupe (regroupement)"],
+    ["<code>SELECT classe, COUNT(*) FROM Eleve GROUP BY classe HAVING COUNT(*) &gt; 30</code>", "Filtrer sur un résultat d'agrégation"],
+    ["<code>SELECT * FROM Emprunt JOIN Livre ON Emprunt.id_livre = Livre.id</code>", "Jointure : relier deux tables sur leurs clés"],
+    ["<code>INSERT INTO Eleve (nom, classe) VALUES ('Léa', 'TG2')</code>", "Insérer un nouvel enregistrement"],
+    ["<code>UPDATE Eleve SET classe = 'TG3' WHERE id = 5</code>", "Modifier des enregistrements existants"],
+    ["<code>DELETE FROM Eleve WHERE id = 5</code>", "Supprimer des enregistrements (avec condition !)"]
+  ],
+  "methodes": [
+    {
+      "t": "Écrire une requête de sélection avec condition",
+      "etapes": [
+        "Identifier la ou les colonnes voulues (après <code>SELECT</code>) ; <code>*</code> pour tout.",
+        "Indiquer la table source après <code>FROM</code>.",
+        "Ajouter la condition après <code>WHERE</code> (égalité avec un seul <code>=</code>, comparaisons <code>&lt;</code>, <code>&gt;</code>, <code>&lt;=</code>).",
+        "Combiner plusieurs conditions avec <code>AND</code> / <code>OR</code>.",
+        "Trier si besoin avec <code>ORDER BY colonne</code> (ajouter <code>DESC</code> pour l'ordre décroissant)."
+      ]
+    },
+    {
+      "t": "Écrire une jointure entre deux tables",
+      "etapes": [
+        "Repérer la clé étrangère d'une table et la clé primaire qu'elle référence dans l'autre.",
+        "Écrire <code>FROM TableA JOIN TableB ON TableA.cle_etrangere = TableB.cle_primaire</code>.",
+        "Ne JAMAIS oublier la condition <code>ON</code> : sans elle on obtient un produit cartésien (toutes les combinaisons).",
+        "Sélectionner les colonnes voulues en préfixant par le nom de la table si une colonne existe dans les deux.",
+        "Ajouter au besoin un <code>WHERE</code> pour filtrer le résultat de la jointure."
+      ]
+    },
+    {
+      "t": "Calculer un agrégat par groupe",
+      "etapes": [
+        "Choisir la fonction d'agrégation : <code>COUNT</code> (nombre), <code>SUM</code> (somme), <code>AVG</code> (moyenne), <code>MIN</code>/<code>MAX</code>.",
+        "Indiquer la colonne de regroupement après <code>GROUP BY</code>.",
+        "Mettre dans le <code>SELECT</code> la colonne de groupe et l'agrégat.",
+        "Pour filtrer AVANT le regroupement : utiliser <code>WHERE</code>. Pour filtrer SUR l'agrégat : utiliser <code>HAVING</code>."
+      ]
+    }
+  ],
+  "annales": [
+    {"y": 2025, "s": "Base d'un club d'arts martiaux : tables adherent, kimono, location avec clés primaires/étrangères ; requêtes SELECT, jointure et INSERT (sujet 25-NSIJ1JA1, Asie).", "loc": "Asie"},
+    {"y": 2024, "s": "Bases de données relationnelles et requêtes SQL : sélection avec condition, jointure entre tables et fonctions d'agrégation.", "loc": "Métropole"},
+    {"y": 2023, "s": "Modèle relationnel : repérer clé primaire et clé étrangère, écrire des requêtes SELECT/JOIN et une mise à jour UPDATE.", "loc": "Métropole"}
+  ],
+  "piege": "Cinq pièges classiques au bac : (1) le test d'égalité en SQL s'écrit avec UN SEUL <code>=</code> (pas <code>==</code>) ; (2) une clé primaire est unique ET non NULL — jamais de doublon ni de valeur vide ; (3) dans une jointure, ne jamais oublier la condition <code>ON</code>, sinon on obtient un produit cartésien (toutes les combinaisons de lignes) ; (4) <code>WHERE</code> filtre les lignes AVANT le regroupement, <code>HAVING</code> filtre APRÈS sur les agrégats ; (5) un <code>DELETE FROM Table</code> sans <code>WHERE</code> efface TOUTES les lignes de la table (idem <code>UPDATE</code> sans <code>WHERE</code> modifie tout).",
+  "qcm": [
+    {
+      "q": "Que renvoie <code>SELECT nom FROM Eleve WHERE classe = 'TG1'</code> ?",
+      "opts": ["Toutes les colonnes des élèves de TG1", "Le nom des élèves dont la classe est TG1", "Le nombre d'élèves de TG1", "Le nom de tous les élèves"],
+      "ok": 1,
+      "why": "On sélectionne la colonne <code>nom</code>, restreinte aux lignes où <code>classe = 'TG1'</code>."
+    },
+    {
+      "q": "Quelle propriété caractérise une clé primaire ?",
+      "opts": ["Elle peut être NULL", "Elle peut être identique pour deux lignes", "Elle identifie chaque ligne de façon unique et non NULL", "Elle référence une autre table"],
+      "ok": 2,
+      "why": "La clé primaire est un identifiant unique et jamais NULL. Référencer une autre table, c'est le rôle de la clé étrangère."
+    },
+    {
+      "q": "Comment écrire une requête comptant le nombre total d'enregistrements de la table <code>Livre</code> ?",
+      "opts": ["<code>SELECT SUM(*) FROM Livre</code>", "<code>SELECT COUNT(*) FROM Livre</code>", "<code>COUNT Livre</code>", "<code>SELECT TOTAL FROM Livre</code>"],
+      "ok": 1,
+      "why": "<code>COUNT(*)</code> compte les lignes. <code>SUM</code> additionne des valeurs numériques, ce n'est pas un compteur de lignes."
+    },
+    {
+      "q": "À quoi sert <code>DISTINCT</code> dans <code>SELECT DISTINCT classe FROM Eleve</code> ?",
+      "opts": ["Trier les classes", "Compter les classes", "Supprimer les doublons du résultat", "Filtrer les classes vides"],
+      "ok": 2,
+      "why": "<code>DISTINCT</code> élimine les valeurs en double : chaque classe n'apparaît qu'une fois."
+    },
+    {
+      "q": "Que fait <code>DELETE FROM Eleve</code> (sans <code>WHERE</code>) ?",
+      "opts": ["Supprime un seul élève", "Supprime la table entière (structure comprise)", "Supprime tous les enregistrements de la table", "Renvoie une erreur de syntaxe"],
+      "ok": 2,
+      "why": "Sans <code>WHERE</code>, <code>DELETE FROM</code> efface TOUTES les lignes. La table existe encore mais vide ; supprimer la structure serait <code>DROP TABLE</code>."
+    },
+    {
+      "q": "Quelle requête relie correctement les tables <code>Emprunt</code> et <code>Livre</code> ?",
+      "opts": ["<code>SELECT * FROM Emprunt, Livre</code>", "<code>SELECT * FROM Emprunt JOIN Livre ON Emprunt.id_livre = Livre.id</code>", "<code>SELECT * FROM Emprunt JOIN Livre</code>", "<code>SELECT * FROM Emprunt WHERE Livre</code>"],
+      "ok": 1,
+      "why": "Une jointure correcte précise la condition <code>ON</code> reliant la clé étrangère à la clé primaire. Sans <code>ON</code> on obtient un produit cartésien."
+    },
+    {
+      "q": "Quel mot-clé trie le résultat par note décroissante ?",
+      "opts": ["<code>GROUP BY note DESC</code>", "<code>ORDER BY note DESC</code>", "<code>SORT note DESC</code>", "<code>ORDER note DOWN</code>"],
+      "ok": 1,
+      "why": "<code>ORDER BY note DESC</code> trie en ordre décroissant. <code>GROUP BY</code> sert à regrouper, pas à trier."
+    },
+    {
+      "q": "Que renvoie <code>SELECT classe, AVG(note) FROM Eleve GROUP BY classe</code> ?",
+      "opts": ["La moyenne générale de tous les élèves", "La moyenne des notes pour chaque classe", "La note maximale par classe", "Le nombre d'élèves par classe"],
+      "ok": 1,
+      "why": "<code>GROUP BY classe</code> forme un groupe par classe, et <code>AVG(note)</code> calcule la moyenne des notes dans chaque groupe."
+    },
+    {
+      "q": "Quelle clause filtre un résultat d'agrégation (ex. garder les classes de plus de 30 élèves) ?",
+      "opts": ["<code>WHERE COUNT(*) &gt; 30</code>", "<code>HAVING COUNT(*) &gt; 30</code>", "<code>FILTER COUNT(*) &gt; 30</code>", "<code>GROUP BY COUNT(*) &gt; 30</code>"],
+      "ok": 1,
+      "why": "<code>HAVING</code> filtre après le regroupement, sur les agrégats. <code>WHERE</code> filtre les lignes avant le <code>GROUP BY</code> et ne peut pas porter sur <code>COUNT(*)</code>."
+    },
+    {
+      "q": "Comment ajouter un élève nommé 'Léa' en classe 'TG2' dans la table <code>Eleve(nom, classe)</code> ?",
+      "opts": ["<code>UPDATE Eleve SET nom = 'Léa'</code>", "<code>INSERT INTO Eleve (nom, classe) VALUES ('Léa', 'TG2')</code>", "<code>ADD ('Léa','TG2') TO Eleve</code>", "<code>SELECT 'Léa' INTO Eleve</code>"],
+      "ok": 1,
+      "why": "<code>INSERT INTO … VALUES …</code> ajoute une ligne. <code>UPDATE</code> modifie des lignes existantes, il n'en crée pas."
+    },
+    {
+      "q": "Dans <code>UPDATE Eleve SET classe = 'TG3' WHERE id = 5</code>, que se passe-t-il ?",
+      "opts": ["Tous les élèves passent en TG3", "L'élève d'id 5 voit sa classe devenir TG3", "Une nouvelle ligne est créée", "L'élève d'id 5 est supprimé"],
+      "ok": 1,
+      "why": "<code>UPDATE … SET … WHERE id = 5</code> ne modifie que la ligne ciblée par la condition."
+    },
+    {
+      "q": "Que se passe-t-il si on insère une clé étrangère qui ne correspond à aucune clé primaire existante ?",
+      "opts": ["L'insertion réussit normalement", "Le SGBD refuse : violation de l'intégrité référentielle", "La valeur est mise à NULL automatiquement", "Une nouvelle table est créée"],
+      "ok": 1,
+      "why": "L'intégrité référentielle impose que toute clé étrangère référence une clé primaire existante ; sinon le SGBD rejette l'opération."
+    }
+  ],
+  "flash": [
+    {"front": "Qu'est-ce qu'une relation dans le modèle relationnel ?", "back": "Une table : un ensemble d'enregistrements (lignes) décrits par des attributs (colonnes)."},
+    {"front": "Clé primaire : deux propriétés ?", "back": "Unique (aucun doublon) et jamais NULL ; elle identifie chaque ligne."},
+    {"front": "Rôle d'une clé étrangère ?", "back": "Référencer la clé primaire d'une autre table pour relier les deux (intégrité référentielle)."},
+    {"front": "Qu'est-ce qu'un SGBD ?", "back": "Le logiciel qui stocke, interroge et protège les données (SQLite, PostgreSQL, MySQL…)."},
+    {"front": "Structure de base d'une requête SQL ?", "back": "<code>SELECT colonnes FROM table WHERE condition</code>."},
+    {"front": "Comment supprimer les doublons d'un résultat ?", "back": "Avec <code>DISTINCT</code> : <code>SELECT DISTINCT colonne FROM table</code>."},
+    {"front": "Les 5 fonctions d'agrégation ?", "back": "<code>COUNT</code>, <code>SUM</code>, <code>AVG</code>, <code>MIN</code>, <code>MAX</code>."},
+    {"front": "À quoi sert <code>GROUP BY</code> ?", "back": "Regrouper les lignes par valeur d'une colonne pour calculer un agrégat par groupe."},
+    {"front": "Syntaxe d'une jointure ?", "back": "<code>FROM A JOIN B ON A.cle_etrangere = B.cle_primaire</code>."},
+    {"front": "Comment ajouter une ligne ?", "back": "<code>INSERT INTO table (col1, col2) VALUES (v1, v2)</code>."},
+    {"front": "Comment modifier des lignes existantes ?", "back": "<code>UPDATE table SET colonne = valeur WHERE condition</code>."},
+    {"front": "WHERE vs HAVING ?", "back": "<code>WHERE</code> filtre les lignes avant le regroupement ; <code>HAVING</code> filtre après, sur les agrégats."}
+  ],
+  "vraifaux": [
+    {"q": "Le test d'égalité en SQL s'écrit avec deux signes : <code>==</code>.", "v": false, "why": "Faux : en SQL l'égalité s'écrit avec UN SEUL <code>=</code>, ex. <code>WHERE id = 5</code>."},
+    {"q": "Une clé primaire peut prendre la valeur NULL.", "v": false, "why": "Faux : la clé primaire est toujours non NULL (et unique)."},
+    {"q": "Une clé étrangère référence la clé primaire d'une autre table.", "v": true, "why": "Vrai : c'est sa définition, elle assure le lien et l'intégrité référentielle."},
+    {"q": "<code>DELETE FROM Eleve</code> sans <code>WHERE</code> supprime toutes les lignes de la table.", "v": true, "why": "Vrai : sans condition, toutes les lignes sont effacées."},
+    {"q": "Oublier la condition <code>ON</code> d'une jointure produit un produit cartésien.", "v": true, "why": "Vrai : sans <code>ON</code>, chaque ligne de A est combinée avec chaque ligne de B."},
+    {"q": "<code>COUNT(*)</code> additionne les valeurs d'une colonne numérique.", "v": false, "why": "Faux : <code>COUNT(*)</code> compte les lignes. C'est <code>SUM</code> qui additionne des valeurs."},
+    {"q": "<code>ORDER BY</code> sert à trier les résultats d'une requête.", "v": true, "why": "Vrai : <code>ORDER BY colonne</code> trie (croissant par défaut, <code>DESC</code> pour décroissant)."},
+    {"q": "<code>HAVING</code> permet de filtrer sur le résultat d'une fonction d'agrégation.", "v": true, "why": "Vrai : <code>HAVING</code> agit après le <code>GROUP BY</code>, sur les agrégats (ex. <code>COUNT(*) &gt; 30</code>)."},
+    {"q": "<code>INSERT INTO</code> sert à modifier une ligne existante.", "v": false, "why": "Faux : <code>INSERT INTO</code> ajoute une nouvelle ligne ; modifier se fait avec <code>UPDATE</code>."},
+    {"q": "Le SGBD garantit le respect des contraintes (unicité, intégrité référentielle).", "v": true, "why": "Vrai : c'est l'un des rôles essentiels du SGBD."}
+  ],
+  "qmethode": [
+    {
+      "q": "On veut le nom des livres empruntés et le nom de l'emprunteur, à partir de deux tables liées par une clé étrangère. Quelle méthode ?",
+      "opts": ["Une jointure <code>JOIN … ON …</code> entre les deux tables", "Un simple <code>SELECT</code> sur une seule table", "Un <code>GROUP BY</code>", "Un <code>DELETE</code>"],
+      "ok": 0,
+      "why": "Les informations sont réparties dans deux tables reliées : il faut une jointure sur la clé étrangère / clé primaire."
+    },
+    {
+      "q": "On veut la note moyenne par classe. Quelle méthode ?",
+      "opts": ["<code>SELECT classe, AVG(note) … GROUP BY classe</code>", "<code>SELECT AVG(note) FROM Eleve</code>", "<code>ORDER BY note</code>", "<code>DISTINCT classe</code>"],
+      "ok": 0,
+      "why": "« Par classe » = regroupement : <code>GROUP BY classe</code> avec l'agrégat <code>AVG(note)</code>."
+    },
+    {
+      "q": "On veut la liste des classes existantes, sans répétition. Quelle méthode ?",
+      "opts": ["<code>SELECT DISTINCT classe FROM Eleve</code>", "<code>SELECT classe FROM Eleve</code>", "<code>COUNT(classe)</code>", "<code>GROUP BY note</code>"],
+      "ok": 0,
+      "why": "Pour éliminer les doublons d'une colonne, on utilise <code>DISTINCT</code>."
+    },
+    {
+      "q": "On veut faire passer l'élève d'id 7 en classe 'TG4'. Quelle méthode ?",
+      "opts": ["<code>UPDATE Eleve SET classe = 'TG4' WHERE id = 7</code>", "<code>INSERT INTO Eleve …</code>", "<code>DELETE FROM Eleve WHERE id = 7</code>", "<code>SELECT classe FROM Eleve</code>"],
+      "ok": 0,
+      "why": "Modifier une ligne existante se fait avec <code>UPDATE … SET … WHERE</code> en ciblant l'<code>id</code>."
+    },
+    {
+      "q": "On veut seulement les classes ayant plus de 30 élèves. Quelle méthode ?",
+      "opts": ["<code>GROUP BY classe HAVING COUNT(*) &gt; 30</code>", "<code>WHERE COUNT(*) &gt; 30</code>", "<code>ORDER BY classe</code>", "<code>DISTINCT classe</code>"],
+      "ok": 0,
+      "why": "Le filtre porte sur un agrégat (<code>COUNT(*)</code>) après regroupement : c'est <code>HAVING</code>, pas <code>WHERE</code>."
+    },
+    {
+      "q": "On veut les élèves de la classe 'TG1', triés par nom. Quelle méthode ?",
+      "opts": ["<code>SELECT * FROM Eleve WHERE classe = 'TG1' ORDER BY nom</code>", "<code>GROUP BY nom</code>", "<code>HAVING classe = 'TG1'</code>", "<code>DELETE FROM Eleve WHERE classe = 'TG1'</code>"],
+      "ok": 0,
+      "why": "Sélection filtrée (<code>WHERE</code>) puis tri (<code>ORDER BY nom</code>) ; un seul <code>=</code> dans la condition."
+    },
+    {
+      "q": "On veut ajouter un nouveau livre dans la table <code>Livre</code>. Quelle méthode ?",
+      "opts": ["<code>INSERT INTO Livre (titre, auteur) VALUES (…)</code>", "<code>UPDATE Livre SET …</code>", "<code>SELECT * FROM Livre</code>", "<code>JOIN Livre ON …</code>"],
+      "ok": 0,
+      "why": "Créer un nouvel enregistrement = <code>INSERT INTO … VALUES …</code>."
+    }
+  ]
+}

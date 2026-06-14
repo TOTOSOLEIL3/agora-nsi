@@ -1,0 +1,230 @@
+{
+  "id": "recursivite",
+  "tag": "Programmation",
+  "title": "Récursivité",
+  "intro": "Une fonction récursive est une fonction qui s'appelle elle-même. Au lieu de répéter une instruction avec une boucle, on résout un problème en le ramenant à une version plus petite du même problème, jusqu'à atteindre un cas simple qu'on sait résoudre directement. C'est un outil puissant pour les parcours d'arbres, le diviser-pour-régner et tout ce qui a une structure « emboîtée ». Mais attention : sans cas de base correct, on tombe dans une récursion infinie qui fait planter Python (<code>RecursionError</code>).",
+  "objectifs": [
+    "Définir une fonction récursive et distinguer cas de base et cas récursif",
+    "Comprendre le rôle de la pile d'appels et savoir dérouler un appel récursif à la main",
+    "Écrire des fonctions récursives classiques : factorielle, somme, puissance, Fibonacci",
+    "Comparer récursivité et itération (lisibilité, coût, terminaison)",
+    "Identifier les pièges : cas de base oublié, débordement de pile, complexité exponentielle de Fibonacci naïf"
+  ],
+  "cours": [
+    {
+      "t": "Définition : cas de base et cas récursif",
+      "d": "Une fonction est <b>récursive</b> si elle s'appelle elle-même dans son propre corps. Toute fonction récursive doit comporter au moins un <b>cas de base</b> (condition d'arrêt qui renvoie un résultat sans nouvel appel) et un <b>cas récursif</b> (qui se rappelle sur un problème <i>plus petit</i> se rapprochant du cas de base). Exemple, la factorielle : <pre><code>def fact(n):\n    if n &lt;= 1:        # cas de base\n        return 1\n    return n * fact(n - 1)   # cas recursif</code></pre> Ici <code>fact(3)</code> = 3 × <code>fact(2)</code> = 3 × 2 × <code>fact(1)</code> = 3 × 2 × 1 = 6."
+    },
+    {
+      "t": "La pile d'appels (call stack)",
+      "d": "Quand une fonction en appelle une autre, Python <b>empile</b> un cadre (frame) contenant les variables locales et l'endroit où reprendre. Avec la récursivité, chaque appel non terminé reste empilé tant que les appels « enfants » ne sont pas finis : on descend (<i>empilement</i>) jusqu'au cas de base, puis on remonte (<i>dépilement</i>) en combinant les résultats. Pour <code>fact(3)</code>, on empile fact(3), fact(2), fact(1) ; fact(1) renvoie 1, puis fact(2) renvoie 2, puis fact(3) renvoie 6. La taille maximale de la pile est la <b>profondeur de récursion</b>."
+    },
+    {
+      "t": "Récursivité linéaire vs récursivité multiple",
+      "d": "On parle de récursivité <b>linéaire</b> (ou simple) quand chaque appel ne déclenche qu'un seul appel récursif (factorielle, somme, puissance). On parle de récursivité <b>multiple</b> quand un appel en déclenche plusieurs : Fibonacci naïf appelle <code>fib(n-1)</code> ET <code>fib(n-2)</code>, ce qui donne un arbre d'appels qui explose. <pre><code>def fib(n):\n    if n &lt;= 1:\n        return n\n    return fib(n - 1) + fib(n - 2)</code></pre> Cette version recalcule sans cesse les mêmes valeurs : sa complexité est $O(2^n)$, exponentielle. Une version itérative (ou mémoïsée) est en $O(n)$."
+    },
+    {
+      "t": "Terminaison et débordement de pile",
+      "d": "Une fonction récursive <b>termine</b> si chaque appel récursif se rapproche strictement du cas de base et que celui-ci est atteignable (souvent : un argument entier qui décroît vers 0). Si on oublie le cas de base, ou si on s'en éloigne, les appels s'enchaînent à l'infini : Python limite la profondeur (≈ 1000 par défaut) et lève une <code>RecursionError: maximum recursion depth exceeded</code>. On peut consulter ou modifier cette limite avec <code>sys.getrecursionlimit()</code> et <code>sys.setrecursionlimit()</code>, mais augmenter la limite ne corrige pas un cas de base manquant."
+    },
+    {
+      "t": "Récursivité vs itération",
+      "d": "Tout calcul récursif peut s'écrire de façon <b>itérative</b> (avec une boucle) et inversement. La version récursive est souvent plus <b>lisible</b> et colle à la définition mathématique ou à la structure des données (arbres, fractales, diviser-pour-régner). La version itérative consomme en général <b>moins de mémoire</b> (pas de pile d'appels qui grandit) et évite le risque de <code>RecursionError</code>. Exemple itératif de la factorielle : <pre><code>def fact_iter(n):\n    r = 1\n    for k in range(2, n + 1):\n        r = r * k\n    return r</code></pre>"
+    }
+  ],
+  "formulaireTitre": "Fonctions récursives classiques et leur complexité",
+  "formulaire": [
+    ["Factorielle <code>fact(n)</code>", "renvoie 1 si n&lt;=1, sinon n*fact(n-1) — $O(n)$"],
+    ["Somme 0..n <code>somme(n)</code>", "renvoie 0 si n==0, sinon n+somme(n-1) — $O(n)$"],
+    ["Puissance <code>puiss(x,n)</code>", "renvoie 1 si n==0, sinon x*puiss(x,n-1) — $O(n)$"],
+    ["Exponentiation rapide", "x^n via x^(n/2) au carré — $O(\\log n)$"],
+    ["Fibonacci naïf <code>fib(n)</code>", "fib(n-1)+fib(n-2) — exponentiel $O(2^n)$"],
+    ["Fibonacci itératif / mémoïsé", "linéaire $O(n)$"],
+    ["Recherche dichotomique récursive", "$O(\\log n)$ sur tableau trié"],
+    ["Parcours d'un arbre (taille, hauteur)", "$O(n)$, n = nombre de noeuds"],
+    ["Inversion d'une chaîne", "renvoie '' si vide, sinon ch[-1]+inverse(ch[:-1]) — $O(n)$"],
+    ["PGCD d'Euclide récursif", "pgcd(a,b)=pgcd(b, a%b), cas de base b==0"]
+  ],
+  "methodes": [
+    {
+      "t": "Écrire une fonction récursive correcte",
+      "etapes": [
+        "Identifier le cas de base : la plus petite entrée qu'on sait résoudre directement (souvent n==0, n==1, liste vide).",
+        "Écrire le return du cas de base, sans appel récursif.",
+        "Écrire le cas récursif en supposant que la fonction « marche déjà » sur l'entrée plus petite (hypothèse de récurrence).",
+        "Vérifier que l'argument se rapproche strictement du cas de base à chaque appel (sinon récursion infinie).",
+        "Tester sur de petites valeurs en déroulant la pile à la main."
+      ]
+    },
+    {
+      "t": "Dérouler un appel récursif à la main",
+      "etapes": [
+        "Partir de l'appel initial, ex. fact(3).",
+        "Empiler chaque appel en remplaçant n par sa valeur jusqu'au cas de base (fact(3)->fact(2)->fact(1)).",
+        "Au cas de base, écrire la valeur renvoyée (fact(1)=1).",
+        "Remonter en dépilant : substituer chaque résultat dans l'appel parent (fact(2)=2*1=2, fact(3)=3*2=6).",
+        "Le résultat final est la valeur renvoyée par l'appel initial."
+      ]
+    },
+    {
+      "t": "Transformer une récursion en itération",
+      "etapes": [
+        "Repérer la variable qui décroît (le paramètre du cas récursif).",
+        "Créer un accumulateur initialisé à la valeur du cas de base.",
+        "Remplacer l'appel récursif par une boucle for ou while qui combine l'accumulateur à chaque étape.",
+        "Renvoyer l'accumulateur à la fin.",
+        "Cela supprime la pile d'appels et donc le risque de RecursionError."
+      ]
+    }
+  ],
+  "annales": [
+    { "y": 2025, "s": "Fonction récursive de parcours d'un arbre binaire (calcul de taille / hauteur) et déroulé des appels", "loc": "Métropole" },
+    { "y": 2024, "s": "Écriture d'une fonction récursive sur une liste et comparaison avec sa version itérative", "loc": "Amérique du Nord" },
+    { "y": 2023, "s": "Récursivité et pile d'appels : compléter une fonction récursive et identifier le cas de base", "loc": "Centres étrangers" }
+  ],
+  "piege": "Le piège classique : oublier le cas de base (ou ne jamais l'atteindre) => récursion infinie et <code>RecursionError</code>. Deuxième piège : croire que Fibonacci récursif naïf est efficace alors qu'il est exponentiel $O(2^n)$ car il recalcule les mêmes valeurs (utiliser la mémoïsation ou l'itératif en $O(n)$). Troisième piège : confondre cas de base et cas récursif, ou écrire un appel récursif qui ne se rapproche pas de l'arrêt (ex. <code>fact(n)</code> qui appelle <code>fact(n)</code> au lieu de <code>fact(n-1)</code>).",
+  "qcm": [
+    {
+      "q": "Qu'est-ce qu'une fonction récursive ?",
+      "opts": ["Une fonction qui contient une boucle while", "Une fonction qui s'appelle elle-même", "Une fonction qui renvoie plusieurs valeurs", "Une fonction sans argument"],
+      "ok": 1,
+      "why": "La récursivité, c'est exactement une fonction qui s'appelle elle-même dans son propre corps."
+    },
+    {
+      "q": "À quoi sert le cas de base dans une fonction récursive ?",
+      "opts": ["À accélérer le calcul", "À arrêter la récursion en renvoyant un résultat sans nouvel appel", "À déclarer les variables", "À gérer les exceptions"],
+      "ok": 1,
+      "why": "Le cas de base est la condition d'arrêt : il renvoie directement un résultat, ce qui stoppe la descente récursive."
+    },
+    {
+      "q": "Que se passe-t-il si on oublie le cas de base ?",
+      "opts": ["La fonction renvoie 0", "La fonction est plus rapide", "La récursion devient infinie et lève une RecursionError", "Python ignore la fonction"],
+      "ok": 2,
+      "why": "Sans cas de base, les appels s'enchaînent sans fin jusqu'à dépasser la limite de profondeur : RecursionError."
+    },
+    {
+      "q": "Quelle est la complexité de la fonction Fibonacci récursive naïve fib(n) ?",
+      "opts": ["$O(2^n)$", "$O(n)$", "$O(\\log n)$", "$O(1)$"],
+      "ok": 0,
+      "why": "Chaque appel en déclenche deux autres, et les mêmes valeurs sont recalculées : la complexité est exponentielle $O(2^n)$."
+    },
+    {
+      "q": "Que renvoie cette fonction pour fact(4) ?\n<pre><code>def fact(n):\n    if n &lt;= 1:\n        return 1\n    return n * fact(n - 1)</code></pre>",
+      "opts": ["10", "16", "24", "4"],
+      "ok": 2,
+      "why": "fact(4) = 4*3*2*1 = 24. C'est la factorielle de 4."
+    },
+    {
+      "q": "Comment s'appelle la zone mémoire qui empile les appels de fonction en attente ?",
+      "opts": ["La file d'attente", "La pile d'appels (call stack)", "Le tas (heap)", "Le cache"],
+      "ok": 1,
+      "why": "Les appels de fonction sont gérés par la pile d'appels (call stack) : LIFO, dernier empilé, premier dépilé."
+    },
+    {
+      "q": "Quelle exception Python est levée quand la profondeur de récursion est dépassée ?",
+      "opts": ["ValueError", "IndexError", "RecursionError", "OverflowError"],
+      "ok": 2,
+      "why": "Python lève RecursionError: maximum recursion depth exceeded quand la pile dépasse la limite (≈ 1000)."
+    },
+    {
+      "q": "Quelle affirmation est vraie sur récursivité et itération ?",
+      "opts": ["Un calcul récursif ne peut jamais s'écrire de façon itérative", "Tout calcul récursif peut aussi s'écrire de façon itérative", "L'itératif lève toujours une RecursionError", "La récursivité est toujours plus rapide"],
+      "ok": 1,
+      "why": "Récursivité et itération sont équivalentes en puissance : tout calcul récursif a une version itérative et inversement."
+    },
+    {
+      "q": "Dans une récursivité dite « multiple », un appel...",
+      "opts": ["ne déclenche aucun appel récursif", "déclenche exactement un appel récursif", "déclenche plusieurs appels récursifs", "ne possède pas de cas de base"],
+      "ok": 2,
+      "why": "Récursivité multiple = un appel en déclenche plusieurs (ex. Fibonacci appelle fib(n-1) et fib(n-2))."
+    },
+    {
+      "q": "Que renvoie somme(3) ?\n<pre><code>def somme(n):\n    if n == 0:\n        return 0\n    return n + somme(n - 1)</code></pre>",
+      "opts": ["3", "6", "0", "9"],
+      "ok": 1,
+      "why": "somme(3) = 3 + 2 + 1 + 0 = 6 : c'est la somme des entiers de 0 à n."
+    },
+    {
+      "q": "Quelle condition garantit la terminaison d'une fonction récursive ?",
+      "opts": ["L'argument augmente à chaque appel", "Chaque appel se rapproche strictement d'un cas de base atteignable", "On utilise sys.setrecursionlimit", "La fonction ne prend aucun paramètre"],
+      "ok": 1,
+      "why": "Il faut que chaque appel se rapproche du cas de base et que ce cas soit atteignable, sinon la récursion ne s'arrête pas."
+    },
+    {
+      "q": "Quel est l'avantage principal d'une version itérative par rapport à la récursive équivalente ?",
+      "opts": ["Elle est toujours plus lisible", "Elle évite la pile d'appels et donc le risque de RecursionError", "Elle donne un résultat différent", "Elle n'a pas besoin de cas de base"],
+      "ok": 1,
+      "why": "L'itératif n'empile pas de cadres d'appel : il consomme moins de mémoire et évite le débordement de pile."
+    }
+  ],
+  "flash": [
+    { "front": "Qu'est-ce qu'une fonction récursive ?", "back": "Une fonction qui s'appelle elle-même." },
+    { "front": "Quels sont les deux ingrédients indispensables d'une fonction récursive ?", "back": "Un cas de base (arrêt) et un cas récursif (appel sur un problème plus petit)." },
+    { "front": "Rôle du cas de base ?", "back": "Stopper la récursion en renvoyant un résultat sans nouvel appel." },
+    { "front": "Que se passe-t-il sans cas de base atteignable ?", "back": "Récursion infinie => RecursionError (dépassement de la pile)." },
+    { "front": "Complexité de Fibonacci récursif naïf ?", "back": "$O(2^n)$ (exponentielle, valeurs recalculées)." },
+    { "front": "Complexité de Fibonacci itératif ou mémoïsé ?", "back": "$O(n)$ (linéaire)." },
+    { "front": "Comment s'appelle la mémoire qui gère les appels en attente ?", "back": "La pile d'appels (call stack)." },
+    { "front": "Factorielle récursive en Python ?", "back": "def fact(n): return 1 if n&lt;=1 else n*fact(n-1)" },
+    { "front": "Récursivité linéaire vs multiple ?", "back": "Linéaire = 1 appel récursif par appel ; multiple = plusieurs (ex. Fibonacci)." },
+    { "front": "Comment vérifier la limite de récursion en Python ?", "back": "sys.getrecursionlimit() (et sys.setrecursionlimit pour la changer)." },
+    { "front": "Condition de terminaison d'une récursion ?", "back": "Chaque appel se rapproche strictement d'un cas de base atteignable." },
+    { "front": "Avantage de l'itératif sur le récursif ?", "back": "Pas de pile d'appels qui grandit : moins de mémoire, pas de RecursionError." }
+  ],
+  "vraifaux": [
+    { "q": "Une fonction récursive doit obligatoirement avoir un cas de base.", "v": true, "why": "Sans cas de base, la récursion ne s'arrête jamais : RecursionError." },
+    { "q": "Fibonacci récursif naïf a une complexité linéaire $O(n)$.", "v": false, "why": "Il est exponentiel $O(2^n)$ car il recalcule les mêmes valeurs ; c'est la version itérative/mémoïsée qui est en $O(n)$." },
+    { "q": "Tout calcul récursif peut aussi s'écrire de manière itérative.", "v": true, "why": "Récursivité et itération sont équivalentes en puissance d'expression." },
+    { "q": "Les appels récursifs sont gérés par la pile d'appels.", "v": true, "why": "Chaque appel non terminé est empilé, puis dépilé quand il renvoie son résultat." },
+    { "q": "Augmenter sys.setrecursionlimit corrige un cas de base manquant.", "v": false, "why": "Cela repousse seulement la limite ; sans cas de base, la récursion reste infinie." },
+    { "q": "Dans la récursivité multiple, un appel déclenche plusieurs appels récursifs.", "v": true, "why": "C'est exactement la définition (ex. fib(n-1)+fib(n-2))." },
+    { "q": "Une version itérative consomme en général moins de mémoire que la version récursive équivalente.", "v": true, "why": "L'itératif n'empile pas de cadres d'appel, contrairement au récursif." },
+    { "q": "fact(0) avec le cas de base n&lt;=1 renvoie 0.", "v": false, "why": "Le cas de base renvoie 1 (0! = 1), pas 0." },
+    { "q": "La profondeur de récursion correspond à la taille maximale atteinte par la pile d'appels.", "v": true, "why": "C'est le nombre maximal d'appels empilés simultanément." },
+    { "q": "Une fonction récursive est forcément plus rapide que son équivalent itératif.", "v": false, "why": "Faux : elle est souvent plus lisible mais pas plus rapide, et peut être bien plus lente (Fibonacci naïf)." }
+  ],
+  "qmethode": [
+    {
+      "q": "On veut calculer n! sans risque de RecursionError pour de très grands n. Quelle approche choisir ?",
+      "opts": ["Une boucle itérative avec accumulateur", "Fibonacci récursif", "Augmenter setrecursionlimit à l'infini", "Supprimer le cas de base"],
+      "ok": 0,
+      "why": "L'itératif n'empile pas d'appels : pas de débordement de pile, quel que soit n."
+    },
+    {
+      "q": "Comment rendre Fibonacci récursif efficace (passer de $O(2^n)$ à $O(n)$) ?",
+      "opts": ["Mémoïser les résultats déjà calculés", "Retirer le cas de base", "Ajouter un troisième appel récursif", "Augmenter la limite de récursion"],
+      "ok": 0,
+      "why": "La mémoïsation stocke les valeurs déjà calculées et évite de les recalculer : on passe en $O(n)$."
+    },
+    {
+      "q": "Pour parcourir un arbre binaire et compter ses noeuds, quelle technique est la plus naturelle ?",
+      "opts": ["Une fonction récursive (1 + appel sur sous-arbre gauche + appel sur sous-arbre droit)", "Une seule boucle for", "Une recherche dichotomique", "Un tri par insertion"],
+      "ok": 0,
+      "why": "Les arbres ont une structure récursive : compter = 1 + taille(gauche) + taille(droite), cas de base = arbre vide."
+    },
+    {
+      "q": "Une fonction récursive boucle à l'infini. Quelle est la première chose à vérifier ?",
+      "opts": ["Que le cas de base existe et est atteint, et que l'argument se rapproche de l'arrêt", "La vitesse du processeur", "La version de Python", "La taille de l'écran"],
+      "ok": 0,
+      "why": "Une récursion infinie vient presque toujours d'un cas de base manquant ou d'un argument qui ne décroît pas."
+    },
+    {
+      "q": "On veut calculer x^n en $O(\\log n)$ de façon récursive. Quelle méthode ?",
+      "opts": ["Exponentiation rapide : x^n = (x^(n/2))^2 (et *x si n impair)", "x*x*...*x avec n appels", "fib(n)", "Une recherche linéaire"],
+      "ok": 0,
+      "why": "L'exponentiation rapide divise l'exposant par 2 à chaque étape : $O(\\log n)$ au lieu de $O(n)$."
+    },
+    {
+      "q": "Pour inverser une chaîne de caractères récursivement, quel est le bon cas de base ?",
+      "opts": ["La chaîne vide (renvoyer '')", "Une chaîne de 100 caractères", "Quand n vaut 2^n", "Il n'en faut pas"],
+      "ok": 0,
+      "why": "Le cas de base est la plus petite entrée : la chaîne vide, dont l'inverse est elle-même ('')."
+    },
+    {
+      "q": "Quand préférer une solution récursive à une solution itérative ?",
+      "opts": ["Quand le problème a une structure naturellement récursive (arbres, diviser-pour-régner) et que la lisibilité prime", "Toujours, c'est plus rapide", "Jamais, c'est interdit au bac", "Uniquement pour les très grandes données"],
+      "ok": 0,
+      "why": "La récursivité brille sur les structures emboîtées (arbres, fractales, diviser-pour-régner) où elle est plus lisible."
+    }
+  ]
+}

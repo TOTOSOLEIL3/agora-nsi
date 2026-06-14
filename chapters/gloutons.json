@@ -1,0 +1,320 @@
+{
+  "id": "gloutons",
+  "tag": "Algorithmique",
+  "title": "Algorithmes gloutons",
+  "intro": "Un algorithme glouton (greedy en anglais) construit une solution étape par étape : à chaque étape, il fait le choix qui paraît le MEILLEUR sur le moment (le plus avantageux localement), sans jamais revenir en arrière sur une décision déjà prise. C'est une stratégie simple et rapide, mais elle ne garantit PAS d'obtenir la meilleure solution possible : pour certains problèmes le résultat est optimal, pour d'autres il ne l'est pas.",
+  "objectifs": [
+    "Comprendre le principe glouton : choix localement optimal et irréversible à chaque étape.",
+    "Mettre en œuvre un glouton sur le rendu de monnaie et le sac à dos fractionnaire.",
+    "Savoir qu'un glouton est rapide mais pas toujours optimal, et le justifier par un contre-exemple.",
+    "Distinguer la stratégie gloutonne de la programmation dynamique (qui garantit l'optimum).",
+    "Identifier sur un problème si une approche gloutonne est pertinente (ordonnancement, sélection d'activités)."
+  ],
+  "cours": [
+    {
+      "t": "Le principe glouton",
+      "d": "On construit la solution morceau par morceau. À chaque étape on dispose de plusieurs choix possibles : on prend celui qui semble le meilleur <em>localement</em> (selon un critère simple, par exemple « la plus grosse pièce qui rentre » ou « l'activité qui finit le plus tôt »). Ce choix est <strong>définitif</strong> : on ne le remet jamais en question par la suite. L'algorithme avance ainsi sans explorer toutes les combinaisons, ce qui le rend rapide."
+    },
+    {
+      "t": "Rendu de monnaie",
+      "d": "Rendre une somme avec le moins de pièces/billets possible. Le glouton choisit à chaque étape la plus grande valeur inférieure ou égale à ce qu'il reste à rendre. Avec le système euro usuel (1, 2, 5, 10, 20, 50…) cet algorithme donne toujours le nombre minimal de pièces : on dit que ce système est <em>canonique</em>. Mais avec un système quelconque il peut échouer. Exemple : pièces {1, 3, 4} pour rendre 6. Le glouton prend 4, puis 1, puis 1 → <strong>3 pièces</strong> ; l'optimum est 3 + 3 → <strong>2 pièces</strong>."
+    },
+    {
+      "t": "Sac à dos fractionnaire",
+      "d": "On a un sac de capacité C et des objets ayant chacun une masse et une valeur. Dans la version <strong>fractionnaire</strong>, on peut prendre une <em>fraction</em> d'un objet (comme du sable ou de la farine). Stratégie gloutonne : trier les objets par rapport valeur/masse décroissant, puis remplir le sac avec les meilleurs en coupant le dernier si besoin. Ici le glouton donne toujours la solution <strong>optimale</strong>. Attention : pour le sac à dos « entier » (objets indivisibles), le glouton n'est pas optimal — il faut la programmation dynamique."
+    },
+    {
+      "t": "Sélection d'activités (ordonnancement)",
+      "d": "On a des activités avec un début et une fin ; on veut en réaliser le plus possible sans chevauchement (une seule salle). Glouton optimal : trier les activités par <strong>heure de fin croissante</strong>, puis prendre à chaque fois la première activité compatible (qui commence après la fin de la précédente sélectionnée). Choisir par durée la plus courte ou par début le plus tôt, en revanche, ne donne pas l'optimum."
+    },
+    {
+      "t": "Glouton ou pas glouton ?",
+      "d": "Le glouton est intéressant quand il est <strong>prouvé optimal</strong> pour le problème (rendu de monnaie en système canonique, sac fractionnaire, sélection d'activités). Quand il ne l'est pas, on utilise d'autres méthodes : <strong>programmation dynamique</strong> (qui combine des sous-solutions et garantit l'optimum) ou exploration complète (force brute, exponentielle). Le glouton reste utile comme heuristique rapide quand on accepte une solution « bonne » sans garantie d'optimalité."
+    }
+  ],
+  "formulaireTitre": "Repères : gloutons vs autres approches",
+  "formulaire": [
+    ["Principe glouton", "à chaque étape, choix le meilleur localement, irréversible"],
+    ["Rendu monnaie (système usuel €)", "glouton optimal (système canonique)"],
+    ["Rendu monnaie {1,3,4} pour 6", "glouton : 4+1+1 (3 pièces) ; optimal : 3+3 (2 pièces)"],
+    ["Sac à dos fractionnaire", "trier par valeur/masse décroissant → glouton optimal"],
+    ["Sac à dos entier (indivisible)", "glouton NON optimal → programmation dynamique"],
+    ["Sélection d'activités", "trier par fin croissante → glouton optimal"],
+    ["Complexité typique d'un glouton", "souvent $O(n \\log n)$ (tri) puis $O(n)$ (parcours)"],
+    ["Glouton vs prog. dynamique", "glouton : rapide, pas toujours optimal ; PD : optimum garanti, plus coûteuse"]
+  ],
+  "methodes": [
+    {
+      "t": "Appliquer un glouton (rendu de monnaie)",
+      "etapes": [
+        "Trier les valeurs de pièces par ordre décroissant.",
+        "Tant qu'il reste une somme à rendre : prendre la plus grande pièce inférieure ou égale à ce reste.",
+        "Ajouter cette pièce à la solution et soustraire sa valeur au reste.",
+        "Répéter jusqu'à ce que le reste vaille 0 ; ne jamais revenir sur une pièce déjà choisie."
+      ]
+    },
+    {
+      "t": "Glouton du sac à dos fractionnaire",
+      "etapes": [
+        "Calculer pour chaque objet le rapport valeur / masse.",
+        "Trier les objets par rapport décroissant.",
+        "Parcourir les objets : si l'objet entier rentre, le prendre entièrement.",
+        "Sinon, prendre la fraction qui remplit exactement la capacité restante, puis s'arrêter."
+      ]
+    },
+    {
+      "t": "Montrer qu'un glouton n'est PAS optimal",
+      "etapes": [
+        "Construire un petit exemple concret (peu d'objets / un système de pièces non standard).",
+        "Dérouler l'algorithme glouton et noter la solution qu'il produit.",
+        "Trouver à la main une meilleure solution pour le même exemple.",
+        "Conclure : ce contre-exemple suffit à prouver que le glouton n'est pas toujours optimal."
+      ]
+    }
+  ],
+  "annales": [
+    { "y": 2024, "s": "Algorithme glouton de rendu de monnaie et discussion de son optimalité", "loc": "Métropole" },
+    { "y": 2023, "s": "Sélection d'activités / sac à dos : stratégie gloutonne et comparaison", "loc": "Centres étrangers" },
+    { "y": 2022, "s": "Rendu de monnaie glouton et limites sur un système de pièces particulier", "loc": "Métropole" }
+  ],
+  "piege": "Le piège classique : croire qu'un algorithme glouton donne TOUJOURS la solution optimale. C'est faux. Contre-exemple imparable : rendre 6 avec les pièces {1, 3, 4} → le glouton prend 4+1+1 (3 pièces) alors que 3+3 (2 pièces) est mieux. Pour garantir l'optimum quand le glouton échoue, on utilise la programmation dynamique. Autre erreur : penser pouvoir « revenir en arrière » dans un glouton — par définition les choix sont irréversibles.",
+  "qcm": [
+    {
+      "q": "Quel est le principe d'un algorithme glouton ?",
+      "opts": [
+        "Explorer toutes les combinaisons possibles puis garder la meilleure",
+        "Faire à chaque étape le choix qui semble le meilleur localement, sans revenir en arrière",
+        "Découper le problème en sous-problèmes et mémoriser leurs solutions",
+        "Tester des solutions au hasard jusqu'à en trouver une correcte"
+      ],
+      "ok": 1,
+      "why": "Le glouton choisit à chaque étape l'option localement la plus avantageuse, de façon définitive (irréversible)."
+    },
+    {
+      "q": "Un algorithme glouton donne-t-il toujours la solution optimale ?",
+      "opts": [
+        "Oui, toujours, c'est sa définition",
+        "Oui, à condition que le problème soit récursif",
+        "Non, seulement pour certains problèmes",
+        "Non, il ne donne jamais l'optimum"
+      ],
+      "ok": 2,
+      "why": "Le glouton est optimal pour certains problèmes (sac fractionnaire, sélection d'activités, monnaie canonique) mais pas pour d'autres."
+    },
+    {
+      "q": "Pour rendre 6 avec les pièces {1, 3, 4}, que rend l'algorithme glouton ?",
+      "opts": [
+        "3 + 3, soit 2 pièces",
+        "4 + 1 + 1, soit 3 pièces",
+        "1 + 1 + 1 + 1 + 1 + 1, soit 6 pièces",
+        "4 + 2, soit 2 pièces"
+      ],
+      "ok": 1,
+      "why": "Le glouton prend d'abord la plus grosse pièce ≤ 6, soit 4, puis 1 et 1 : 3 pièces. L'optimum 3+3 (2 pièces) lui échappe."
+    },
+    {
+      "q": "Sur quel critère le glouton classique de la sélection d'activités trie-t-il ?",
+      "opts": [
+        "Par heure de fin croissante",
+        "Par durée la plus courte",
+        "Par heure de début croissante",
+        "Par nombre de chevauchements croissant"
+      ],
+      "ok": 0,
+      "why": "Trier par heure de fin croissante puis prendre chaque activité compatible donne le maximum d'activités (glouton optimal)."
+    },
+    {
+      "q": "Dans le sac à dos FRACTIONNAIRE, sur quel critère le glouton trie-t-il les objets ?",
+      "opts": [
+        "Par masse croissante",
+        "Par valeur croissante",
+        "Par rapport valeur/masse décroissant",
+        "Par ordre alphabétique"
+      ],
+      "ok": 2,
+      "why": "On remplit d'abord avec les objets ayant le meilleur rapport valeur/masse ; ce glouton est optimal pour la version fractionnaire."
+    },
+    {
+      "q": "Pour quel problème un glouton n'est-il PAS optimal ?",
+      "opts": [
+        "Le sac à dos fractionnaire",
+        "La sélection d'activités (tri par fin)",
+        "Le rendu de monnaie avec le système euro usuel",
+        "Le sac à dos entier (objets indivisibles)"
+      ],
+      "ok": 3,
+      "why": "Pour le sac à dos avec objets indivisibles, le glouton échoue : il faut la programmation dynamique pour garantir l'optimum."
+    },
+    {
+      "q": "Une décision prise par un algorithme glouton est :",
+      "opts": [
+        "Provisoire et révisée à la fin",
+        "Définitive : on ne revient jamais dessus",
+        "Choisie au hasard parmi les options",
+        "Recalculée à chaque nouvelle étape"
+      ],
+      "ok": 1,
+      "why": "Le caractère irréversible des choix est au cœur de la stratégie gloutonne ; c'est ce qui la rend rapide mais parfois sous-optimale."
+    },
+    {
+      "q": "Qu'est-ce qu'un système de pièces dit « canonique » ?",
+      "opts": [
+        "Un système où le glouton donne toujours le nombre minimal de pièces",
+        "Un système qui ne contient que des nombres premiers",
+        "Un système où toutes les pièces ont la même valeur",
+        "Un système sans pièce de 1"
+      ],
+      "ok": 0,
+      "why": "Dans un système canonique (comme l'euro usuel), l'algorithme glouton de rendu de monnaie est garanti optimal."
+    },
+    {
+      "q": "Quelle est la complexité typique d'un algorithme glouton qui commence par trier les données ?",
+      "opts": [
+        "$O(1)$",
+        "$O(2^n)$",
+        "$O(n \\log n)$",
+        "$O(n!)$"
+      ],
+      "ok": 2,
+      "why": "Le tri coûte $O(n \\log n)$ et domine le parcours en $O(n)$ : le glouton est nettement plus rapide qu'une exploration exponentielle."
+    },
+    {
+      "q": "Quelle méthode garantit l'optimum là où le glouton échoue (ex. sac à dos entier) ?",
+      "opts": [
+        "La programmation dynamique",
+        "Un autre algorithme glouton",
+        "Le tri fusion",
+        "La recherche dichotomique"
+      ],
+      "ok": 0,
+      "why": "La programmation dynamique combine les solutions de sous-problèmes et garantit l'optimum, au prix d'un coût plus élevé."
+    },
+    {
+      "q": "Pourquoi un algorithme glouton est-il généralement rapide ?",
+      "opts": [
+        "Parce qu'il mémorise tous les sous-résultats dans un tableau",
+        "Parce qu'il n'explore qu'un seul chemin, sans backtracking ni toutes les combinaisons",
+        "Parce qu'il utilise la récursivité",
+        "Parce qu'il teste toutes les solutions en parallèle"
+      ],
+      "ok": 1,
+      "why": "Il avance directement par choix locaux sans explorer l'arbre complet des possibilités, d'où sa rapidité."
+    },
+    {
+      "q": "Comment prouver de façon sûre qu'un glouton n'est pas optimal pour un problème ?",
+      "opts": [
+        "En mesurant son temps d'exécution",
+        "En montrant qu'il est récursif",
+        "En exhibant un contre-exemple où une autre solution est meilleure",
+        "En vérifiant qu'il trie les données"
+      ],
+      "ok": 2,
+      "why": "Un seul contre-exemple où la sortie gloutonne est battue par une meilleure solution suffit à réfuter l'optimalité."
+    }
+  ],
+  "flash": [
+    { "front": "Principe d'un algorithme glouton ?", "back": "À chaque étape, faire le choix le meilleur localement, de manière définitive (sans revenir en arrière)." },
+    { "front": "Un glouton est-il toujours optimal ?", "back": "Non. Optimal pour certains problèmes seulement (monnaie canonique, sac fractionnaire, sélection d'activités)." },
+    { "front": "Rendu de 6 avec {1,3,4} : glouton vs optimal ?", "back": "Glouton : 4+1+1 (3 pièces). Optimal : 3+3 (2 pièces)." },
+    { "front": "Système de pièces canonique ?", "back": "Système où le glouton de rendu de monnaie donne toujours le minimum de pièces (ex. euro usuel)." },
+    { "front": "Critère de tri du sac à dos fractionnaire ?", "back": "Rapport valeur/masse décroissant ; le glouton est alors optimal." },
+    { "front": "Sac à dos entier (objets indivisibles) : glouton ?", "back": "Non optimal. Il faut la programmation dynamique." },
+    { "front": "Critère de tri de la sélection d'activités ?", "back": "Heure de fin croissante, puis prendre chaque activité compatible." },
+    { "front": "Caractère des choix d'un glouton ?", "back": "Irréversibles : aucune décision n'est remise en cause ensuite." },
+    { "front": "Complexité typique d'un glouton avec tri ?", "back": "$O(n \\log n)$ (le tri domine), bien plus rapide qu'une exploration exponentielle." },
+    { "front": "Glouton vs programmation dynamique ?", "back": "Glouton : rapide, pas toujours optimal. PD : optimum garanti mais plus coûteuse." },
+    { "front": "Comment réfuter l'optimalité d'un glouton ?", "back": "Donner un contre-exemple où une autre solution fait mieux." },
+    { "front": "Pourquoi un glouton est-il rapide ?", "back": "Il suit un seul chemin par choix locaux, sans tester toutes les combinaisons." }
+  ],
+  "vraifaux": [
+    { "q": "Un algorithme glouton donne toujours la solution optimale.", "v": false, "why": "Faux : il n'est optimal que pour certains problèmes. Contre-exemple : rendre 6 avec {1,3,4}." },
+    { "q": "Un algorithme glouton ne revient jamais sur un choix déjà fait.", "v": true, "why": "Vrai : ses décisions sont irréversibles, c'est le cœur de la stratégie." },
+    { "q": "Avec le système de pièces euro usuel, le glouton de rendu de monnaie est optimal.", "v": true, "why": "Vrai : ce système est canonique, le glouton rend le minimum de pièces." },
+    { "q": "Pour le sac à dos fractionnaire, trier par valeur/masse décroissant donne l'optimum.", "v": true, "why": "Vrai : c'est le glouton optimal de la version fractionnaire du sac à dos." },
+    { "q": "Le glouton est optimal pour le sac à dos avec objets indivisibles.", "v": false, "why": "Faux : pour le sac à dos entier il échoue ; il faut la programmation dynamique." },
+    { "q": "La programmation dynamique garantit l'optimum, contrairement au glouton.", "v": true, "why": "Vrai : la PD combine les sous-solutions et garantit l'optimum (mais coûte plus cher)." },
+    { "q": "Un seul contre-exemple suffit à prouver qu'un glouton n'est pas optimal.", "v": true, "why": "Vrai : il suffit d'un cas où une autre solution fait mieux pour réfuter l'optimalité." },
+    { "q": "Un algorithme glouton explore toutes les combinaisons avant de décider.", "v": false, "why": "Faux : c'est justement ce qu'il ne fait PAS ; il avance par choix locaux, d'où sa rapidité." },
+    { "q": "Pour la sélection d'activités, trier par durée la plus courte donne toujours l'optimum.", "v": false, "why": "Faux : c'est le tri par heure de fin croissante qui est optimal, pas par durée." },
+    { "q": "Un algorithme glouton est généralement plus rapide qu'une exploration exhaustive.", "v": true, "why": "Vrai : il ne suit qu'un chemin de choix locaux, souvent en $O(n \\log n)$." }
+  ],
+  "qmethode": [
+    {
+      "q": "Rendre une somme avec le minimum de pièces dans le système euro usuel.",
+      "opts": [
+        "Algorithme glouton (plus grosse pièce ≤ reste, à chaque étape)",
+        "Force brute sur toutes les combinaisons de pièces",
+        "Recherche dichotomique",
+        "Tri fusion des pièces uniquement"
+      ],
+      "ok": 0,
+      "why": "Le système euro est canonique : le glouton donne directement le minimum de pièces."
+    },
+    {
+      "q": "Garantir l'optimum du rendu de monnaie avec un système de pièces quelconque.",
+      "opts": [
+        "Programmation dynamique",
+        "Algorithme glouton",
+        "Parcours en largeur d'un graphe",
+        "Recherche séquentielle"
+      ],
+      "ok": 0,
+      "why": "Le glouton peut échouer sur un système non canonique ; la programmation dynamique garantit l'optimum."
+    },
+    {
+      "q": "Remplir un sac de capacité donnée avec des objets divisibles pour maximiser la valeur.",
+      "opts": [
+        "Glouton par rapport valeur/masse décroissant",
+        "Glouton par masse croissante",
+        "Programmation dynamique obligatoire",
+        "Tri rapide des objets puis arrêt"
+      ],
+      "ok": 0,
+      "why": "Sac à dos fractionnaire : le glouton trié par valeur/masse décroissant est optimal."
+    },
+    {
+      "q": "Maximiser le nombre d'activités réalisées sans chevauchement dans une seule salle.",
+      "opts": [
+        "Glouton : trier par heure de fin croissante, prendre les compatibles",
+        "Glouton : trier par heure de début croissante",
+        "Force brute sur tous les sous-ensembles d'activités",
+        "Glouton : trier par durée décroissante"
+      ],
+      "ok": 0,
+      "why": "Le glouton par heure de fin croissante donne le maximum d'activités compatibles (optimal)."
+    },
+    {
+      "q": "Choisir des objets indivisibles dans un sac pour maximiser la valeur (sac à dos entier).",
+      "opts": [
+        "Programmation dynamique",
+        "Algorithme glouton par valeur/masse",
+        "Algorithme glouton par valeur décroissante",
+        "Recherche dichotomique"
+      ],
+      "ok": 0,
+      "why": "Avec des objets indivisibles, le glouton n'est pas optimal ; la programmation dynamique garantit le meilleur choix."
+    },
+    {
+      "q": "Prouver à un correcteur qu'un algorithme glouton donné n'est pas optimal.",
+      "opts": [
+        "Exhiber un contre-exemple où une autre solution est meilleure",
+        "Mesurer son temps d'exécution",
+        "Montrer qu'il utilise un tri",
+        "Vérifier qu'il termine toujours"
+      ],
+      "ok": 0,
+      "why": "Un contre-exemple battu par une meilleure solution suffit à réfuter l'optimalité."
+    },
+    {
+      "q": "Obtenir vite une solution « correcte » sans exiger l'optimum, sur un gros problème.",
+      "opts": [
+        "Utiliser un algorithme glouton comme heuristique rapide",
+        "Faire systématiquement de la force brute",
+        "Utiliser une recherche dichotomique",
+        "Trier les données et s'arrêter là"
+      ],
+      "ok": 0,
+      "why": "Quand on accepte une bonne solution sans garantie, le glouton est un bon compromis rapidité/qualité."
+    }
+  ]
+}

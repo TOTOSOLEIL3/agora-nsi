@@ -1,0 +1,240 @@
+{
+  "id": "reseaux",
+  "tag": "Architecture & réseaux",
+  "title": "Réseaux & protocoles",
+  "intro": "Internet relie des milliards de machines grâce à une idée simple : on découpe les données en petits morceaux appelés <b>paquets</b>, et chaque paquet voyage tout seul jusqu'à destination. Pour que ça marche, on organise les protocoles en <b>couches</b> (modèle TCP/IP). Ce chapitre couvre l'adressage (IP et MAC), le découpage en réseaux (masque), les protocoles de transport (TCP fiable contre UDP rapide), le routage (RIP contre OSPF), l'architecture client/serveur et la sécurisation des échanges (HTTPS).",
+  "objectifs": [
+    "Comprendre la commutation de paquets et le modèle en couches TCP/IP (accès réseau, internet, transport, application).",
+    "Expliquer l'encapsulation des données au fil des couches.",
+    "Distinguer adresse IP (logique, couche internet) et adresse MAC (physique, couche accès réseau), et savoir lire un masque de sous-réseau.",
+    "Comparer les protocoles de transport TCP (orienté connexion, fiable) et UDP (sans connexion, rapide, non fiable).",
+    "Décrire le rôle des routeurs et comparer les protocoles de routage RIP (nombre de sauts) et OSPF (coût/débit, plus court chemin).",
+    "Identifier l'architecture client/serveur et les principes de sécurisation des communications (chiffrement, HTTPS)."
+  ],
+  "cours": [
+    {
+      "t": "Commutation de paquets et modèle en couches TCP/IP",
+      "d": "Plutôt que de réserver un circuit dédié de bout en bout (commutation de circuits, comme l'ancien téléphone), Internet utilise la <b>commutation de paquets</b> : le message est découpé en petits paquets indépendants qui peuvent emprunter des routes différentes puis sont réassemblés à l'arrivée (on partage les liens, et un lien tombé est contourné). Pour organiser tout cela, le modèle TCP/IP empile <b>4 couches</b>, de la plus haute à la plus basse : <b>application</b> (HTTP, HTTPS, DNS, SMTP), <b>transport</b> (TCP, UDP), <b>internet</b> (IP, qui gère l'adressage et le routage), <b>accès réseau</b> (Ethernet, Wi-Fi, adresses MAC). Chaque couche rend service à celle du dessus et ignore le détail des autres. En descendant à l'émission, chaque couche enveloppe les données d'un <b>en-tête</b> : c'est l'<b>encapsulation</b> (segment TCP &gt; paquet/datagramme IP &gt; trame Ethernet) ; à la réception on retire les en-têtes un par un en remontant (désencapsulation)."
+    },
+    {
+      "t": "Adressage : IP et MAC, masque et réseau",
+      "d": "Une <b>adresse MAC</b> (couche accès réseau) est l'identifiant physique unique de la carte réseau, écrit en usine, sur 48 bits (ex. <code>00:1A:2B:3C:4D:5E</code>) ; elle ne change pas et sert seulement sur le réseau local. Une <b>adresse IPv4</b> (couche internet) est logique, sur 32 bits notés en 4 octets de 0 à 255 (ex. <code>192.168.1.10</code>) ; elle dépend du réseau où la machine est connectée. Le <b>masque de sous-réseau</b> (ex. <code>255.255.255.0</code> ou <code>/24</code>) sépare l'adresse en partie <b>réseau</b> (bits à 1 du masque) et partie <b>machine</b> (bits à 0). Deux machines communiquent directement si elles ont la même adresse réseau ; sinon elles passent par un routeur (la passerelle)."
+    },
+    {
+      "t": "Transport : TCP et UDP",
+      "d": "<b>TCP</b> (Transmission Control Protocol) est <b>orienté connexion</b> : il ouvre une connexion (poignée de main en 3 temps), numérote les segments, attend un <b>accusé de réception</b> pour chaque envoi, retransmet ce qui est perdu et remet les données dans l'ordre. Il est donc <b>fiable</b> mais plus lent (web, mail, transfert de fichiers). <b>UDP</b> (User Datagram Protocol) est <b>sans connexion</b> : il envoie les datagrammes sans accusé ni réordonnancement. Il est <b>rapide et léger mais non fiable</b> (perte possible) ; idéal quand la vitesse prime sur la fiabilité : jeux en ligne, streaming, voix/visio, DNS."
+    },
+    {
+      "t": "Routage : routeurs, RIP et OSPF",
+      "d": "Les <b>routeurs</b> interconnectent les réseaux et acheminent chaque paquet vers sa destination en consultant leur <b>table de routage</b>. Les <b>protocoles de routage</b> servent à construire automatiquement ces tables. <b>RIP</b> (Routing Information Protocol) choisit la route avec le plus petit <b>nombre de sauts</b> (routeurs traversés), simple mais ignore le débit des liens et plafonne à 15 sauts. <b>OSPF</b> (Open Shortest Path First) attribue à chaque lien un <b>coût</b> dépendant du débit (un lien rapide a un coût faible) et calcule le <b>plus court chemin</b> au sens du coût total. OSPF, plus fin, privilégie donc les liens performants même s'ils comptent plus de sauts."
+    },
+    {
+      "t": "Client/serveur et sécurisation (HTTPS)",
+      "d": "Dans l'architecture <b>client/serveur</b>, le <b>client</b> (navigateur, application) envoie une requête, le <b>serveur</b> traite et renvoie une réponse ; un serveur sert plusieurs clients. Un <b>port</b> identifie l'application visée sur la machine (ex. 80 pour HTTP). Sans protection, les données circulent en clair et peuvent être lues ou modifiées. <b>HTTPS</b> = HTTP + <b>chiffrement</b> via TLS : les données sont chiffrées (confidentialité), leur intégrité est vérifiée, et un <b>certificat</b> authentifie le serveur. HTTPS utilise le port 443. Le chiffrement repose sur des clés ; aujourd'hui on combine chiffrement asymétrique (échange de clé) et symétrique (échange rapide des données)."
+    }
+  ],
+  "formulaireTitre": "Mémo : protocoles, ports et couches TCP/IP",
+  "formulaire": [
+    ["Couche application", "HTTP, HTTPS, DNS, SMTP, FTP — dialogue entre logiciels"],
+    ["Couche transport", "TCP (fiable) et UDP (rapide) — port source/destination"],
+    ["Couche internet", "IP — adressage logique et routage des paquets"],
+    ["Couche accès réseau", "Ethernet, Wi-Fi — adresses MAC, trames sur le lien local"],
+    ["HTTP / HTTPS", "ports 80 / 443 — web (HTTPS = chiffré via TLS)"],
+    ["DNS", "port 53 (souvent UDP) — traduit un nom de domaine en adresse IP"],
+    ["SMTP", "port 25 — envoi de courrier électronique"],
+    ["Adresse IPv4", "32 bits = 4 octets (0-255), ex. 192.168.1.10 — logique"],
+    ["Adresse MAC", "48 bits, ex. 00:1A:2B:3C:4D:5E — physique, fixée en usine"],
+    ["Masque /24", "255.255.255.0 — 24 bits de réseau, 8 bits de machine"]
+  ],
+  "methodes": [
+    {
+      "t": "Déterminer si deux machines sont sur le même réseau",
+      "etapes": [
+        "Récupérer les deux adresses IP et le masque de sous-réseau commun.",
+        "Appliquer un ET logique bit à bit entre chaque IP et le masque pour obtenir l'adresse réseau de chacune.",
+        "Comparer les deux adresses réseau obtenues.",
+        "Si elles sont identiques : même réseau, communication directe ; sinon, il faut passer par un routeur (la passerelle)."
+      ]
+    },
+    {
+      "t": "Choisir entre TCP et UDP pour une application",
+      "etapes": [
+        "Se demander si la perte d'une donnée est grave (fichier, page web, mot de passe) ou tolérable (image vidéo, son).",
+        "Si la fiabilité et l'ordre sont indispensables : choisir TCP (accusés de réception, retransmission).",
+        "Si la vitesse et la faible latence priment et qu'une perte est acceptable : choisir UDP.",
+        "Conclure avec un exemple : web/mail/transfert → TCP ; streaming/jeu/visio/DNS → UDP."
+      ]
+    },
+    {
+      "t": "Comparer deux routes avec RIP puis OSPF",
+      "etapes": [
+        "Repérer les chemins possibles entre source et destination sur le schéma du réseau.",
+        "Avec RIP : compter le nombre de sauts (routeurs traversés) de chaque chemin et garder le plus petit.",
+        "Avec OSPF : additionner les coûts des liens de chaque chemin (un lien rapide a un coût plus faible).",
+        "Garder le chemin de coût total minimal ; remarquer qu'OSPF peut préférer un chemin plus long en sauts mais plus rapide."
+      ]
+    }
+  ],
+  "annales": [
+    {
+      "y": 2025,
+      "s": "Réseau d'un établissement : lecture d'un schéma, calcul d'adresses réseau à partir d'un masque, comparaison des routes selon RIP (sauts) et OSPF (coût), justification du protocole choisi.",
+      "loc": "Métropole"
+    },
+    {
+      "y": 2024,
+      "s": "Protocoles de transport : situations imposant TCP ou UDP à justifier, principe de l'accusé de réception, et rôle de l'encapsulation dans le modèle TCP/IP.",
+      "loc": "Métropole"
+    },
+    {
+      "y": 2023,
+      "s": "Adressage et couches : distinction adresse IP / adresse MAC, identification de la couche de chaque protocole, et table de routage à compléter.",
+      "loc": "Centres étrangers"
+    }
+  ],
+  "piege": "Les confusions classiques : TCP est FIABLE (accusés, retransmission) mais plus lent, UDP est RAPIDE mais NON fiable — ne pas inverser. RIP optimise le NOMBRE DE SAUTS, OSPF le COÛT/débit (plus court chemin) — OSPF peut donc choisir un chemin avec plus de sauts. L'adresse IP est LOGIQUE (couche internet, change selon le réseau) alors que la MAC est PHYSIQUE (couche accès réseau, fixée en usine). Enfin, attention à ne pas mélanger les couches : IP est en couche internet, TCP/UDP en transport, HTTP en application.",
+  "qcm": [
+    {
+      "q": "Dans le modèle TCP/IP, sur quelle couche travaille le protocole IP ?",
+      "opts": ["Couche application", "Couche transport", "Couche internet", "Couche accès réseau"],
+      "ok": 2,
+      "why": "IP gère l'adressage logique et le routage : c'est la couche internet. TCP/UDP sont en transport, HTTP en application."
+    },
+    {
+      "q": "Quel protocole de transport garantit la fiabilité grâce aux accusés de réception ?",
+      "opts": ["UDP", "TCP", "IP", "HTTP"],
+      "ok": 1,
+      "why": "TCP est orienté connexion : il numérote les segments et attend un accusé de réception, retransmettant ce qui est perdu."
+    },
+    {
+      "q": "Une adresse MAC se situe sur quelle couche et a quelle nature ?",
+      "opts": ["Couche internet, logique", "Couche accès réseau, physique", "Couche transport, logique", "Couche application, physique"],
+      "ok": 1,
+      "why": "La MAC est l'identifiant physique de la carte réseau (couche accès réseau). L'adresse logique (IP) est en couche internet."
+    },
+    {
+      "q": "Quel protocole de routage choisit la route ayant le plus petit nombre de sauts ?",
+      "opts": ["OSPF", "TCP", "RIP", "DNS"],
+      "ok": 2,
+      "why": "RIP utilise comme métrique le nombre de sauts (routeurs traversés). OSPF, lui, utilise un coût lié au débit."
+    },
+    {
+      "q": "Pour un appel vidéo en direct, quel protocole de transport est le plus adapté ?",
+      "opts": ["UDP", "TCP", "IP", "SMTP"],
+      "ok": 0,
+      "why": "En visio, la vitesse prime et une perte d'image est tolérable : UDP, rapide et sans accusé, est préféré à TCP."
+    },
+    {
+      "q": "Que désigne l'encapsulation des données ?",
+      "opts": ["Le chiffrement des données par HTTPS", "L'ajout d'un en-tête par chaque couche en descendant", "Le découpage d'un fichier en paquets égaux", "La compression des données avant l'envoi"],
+      "ok": 1,
+      "why": "En descendant les couches, chaque couche enveloppe les données avec son propre en-tête (segment → paquet IP → trame)."
+    },
+    {
+      "q": "Sur combien de bits est codée une adresse IPv4 ?",
+      "opts": ["48 bits", "64 bits", "16 bits", "32 bits"],
+      "ok": 3,
+      "why": "IPv4 = 32 bits, écrits en 4 octets de 0 à 255 (ex. 192.168.1.10). La MAC, elle, fait 48 bits."
+    },
+    {
+      "q": "À quoi sert le masque de sous-réseau ?",
+      "opts": ["À chiffrer les paquets IP", "À séparer la partie réseau de la partie machine d'une adresse IP", "À compter le nombre de sauts d'une route", "À identifier l'application visée"],
+      "ok": 1,
+      "why": "Le masque indique quels bits de l'IP désignent le réseau (bits à 1) et quels bits désignent la machine (bits à 0)."
+    },
+    {
+      "q": "Que signifie le S de HTTPS par rapport à HTTP ?",
+      "opts": ["Le serveur est plus rapide", "Les échanges sont chiffrés via TLS", "Le protocole utilise UDP", "Les pages sont compressées"],
+      "ok": 1,
+      "why": "HTTPS = HTTP + TLS : confidentialité (chiffrement), intégrité et authentification du serveur par certificat (port 443)."
+    },
+    {
+      "q": "Quel principe de transmission Internet utilise pour acheminer les données ?",
+      "opts": ["La commutation de circuits", "La commutation de paquets", "Un circuit dédié réservé", "La diffusion en continu unique"],
+      "ok": 1,
+      "why": "Internet découpe les données en paquets indépendants qui peuvent suivre des routes différentes puis sont réassemblés."
+    },
+    {
+      "q": "Entre deux chemins, OSPF préfère celui qui a...",
+      "opts": ["le coût total le plus faible (liens rapides)", "le plus de routeurs traversés", "l'adresse IP la plus basse", "le plus grand nombre de sauts"],
+      "ok": 0,
+      "why": "OSPF additionne les coûts des liens (un lien rapide coûte moins) et garde le plus court chemin au sens du coût, pas des sauts."
+    },
+    {
+      "q": "Quel port est habituellement associé à HTTPS ?",
+      "opts": ["port 80", "port 25", "port 53", "port 443"],
+      "ok": 3,
+      "why": "HTTPS utilise le port 443 ; HTTP utilise le 80, DNS le 53, SMTP le 25."
+    }
+  ],
+  "flash": [
+    {"front": "Les 4 couches du modèle TCP/IP (de haut en bas) ?", "back": "Application, transport, internet, accès réseau."},
+    {"front": "TCP : connexion et fiabilité ?", "back": "Orienté connexion, fiable : numérotation, accusés de réception, retransmission, remise dans l'ordre. Plus lent."},
+    {"front": "UDP : connexion et fiabilité ?", "back": "Sans connexion, rapide mais non fiable (pas d'accusé, perte possible). Pour streaming, jeux, visio, DNS."},
+    {"front": "Adresse IPv4 : taille et format ?", "back": "32 bits = 4 octets de 0 à 255, ex. 192.168.1.10. Adresse logique (couche internet)."},
+    {"front": "Adresse MAC : taille et nature ?", "back": "48 bits, ex. 00:1A:2B:3C:4D:5E. Adresse physique fixée en usine (couche accès réseau)."},
+    {"front": "Métrique du protocole RIP ?", "back": "Le nombre de sauts (routeurs traversés). On garde le chemin avec le moins de sauts."},
+    {"front": "Métrique du protocole OSPF ?", "back": "Le coût (lié au débit du lien) ; on cherche le plus court chemin au sens du coût total."},
+    {"front": "Qu'est-ce que l'encapsulation ?", "back": "Chaque couche ajoute son en-tête autour des données en descendant : segment TCP → paquet IP → trame Ethernet."},
+    {"front": "Rôle d'un routeur ?", "back": "Interconnecter des réseaux et acheminer chaque paquet vers sa destination via sa table de routage."},
+    {"front": "HTTP / HTTPS : ports et différence ?", "back": "HTTP port 80 (en clair), HTTPS port 443 (chiffré via TLS : confidentialité, intégrité, authentification)."},
+    {"front": "Rôle du masque de sous-réseau ?", "back": "Séparer l'adresse IP en partie réseau (bits à 1) et partie machine (bits à 0)."},
+    {"front": "Architecture client/serveur ?", "back": "Le client envoie une requête, le serveur traite et répond. Un serveur sert plusieurs clients."}
+  ],
+  "vraifaux": [
+    {"q": "TCP attend un accusé de réception et retransmet les données perdues.", "v": true, "why": "C'est le principe de la fiabilité de TCP : numérotation, accusés et retransmission."},
+    {"q": "UDP est plus fiable que TCP.", "v": false, "why": "UDP est plus rapide mais NON fiable : pas d'accusé ni de réordonnancement. C'est TCP qui est fiable."},
+    {"q": "RIP choisit la route avec le plus petit nombre de sauts.", "v": true, "why": "La métrique de RIP est bien le nombre de routeurs traversés."},
+    {"q": "OSPF se base uniquement sur le nombre de sauts comme RIP.", "v": false, "why": "OSPF utilise un coût lié au débit ; il peut préférer un chemin plus long en sauts mais plus rapide."},
+    {"q": "L'adresse IP est physique et inscrite en usine sur la carte réseau.", "v": false, "why": "C'est la MAC qui est physique et fixée en usine. L'IP est logique et dépend du réseau."},
+    {"q": "Le protocole IP appartient à la couche internet du modèle TCP/IP.", "v": true, "why": "IP gère l'adressage logique et le routage : c'est bien la couche internet."},
+    {"q": "Dans la commutation de paquets, tous les paquets suivent obligatoirement le même chemin.", "v": false, "why": "Chaque paquet est indépendant et peut emprunter une route différente ; ils sont réassemblés à l'arrivée."},
+    {"q": "HTTPS chiffre les échanges grâce à TLS.", "v": true, "why": "HTTPS ajoute à HTTP le chiffrement TLS, garantissant confidentialité, intégrité et authentification du serveur."},
+    {"q": "Une adresse IPv4 est codée sur 32 bits.", "v": true, "why": "IPv4 = 32 bits, soit 4 octets de 0 à 255."},
+    {"q": "DNS sert à transformer une adresse MAC en adresse IP.", "v": false, "why": "Le DNS traduit un nom de domaine (ex. lycee.fr) en adresse IP, pas une MAC en IP."}
+  ],
+  "qmethode": [
+    {
+      "q": "On veut savoir si 192.168.1.10 et 192.168.2.20 (masque 255.255.255.0) sont sur le même réseau. Quelle méthode ?",
+      "opts": ["Appliquer le masque (ET logique) à chaque IP et comparer les adresses réseau obtenues", "Comparer le nombre de sauts entre les deux", "Comparer les adresses MAC", "Regarder le port de destination"],
+      "ok": 0,
+      "why": "Avec un /24, les troisièmes octets diffèrent (1 et 2) : adresses réseau différentes, il faut donc un routeur."
+    },
+    {
+      "q": "Une application de jeu en ligne a besoin d'un minimum de latence et tolère quelques pertes. Quel transport ?",
+      "opts": ["TCP pour la fiabilité", "UDP pour la rapidité", "HTTP", "RIP"],
+      "ok": 1,
+      "why": "Quand la vitesse prime et qu'une perte est acceptable, on choisit UDP (sans accusé, donc plus rapide)."
+    },
+    {
+      "q": "Sur un schéma réseau, comment trouver la route choisie par RIP ?",
+      "opts": ["Additionner les coûts des liens", "Compter le nombre de sauts de chaque chemin et garder le plus petit", "Chiffrer les paquets", "Lire l'adresse MAC du destinataire"],
+      "ok": 1,
+      "why": "RIP minimise le nombre de routeurs traversés ; on compte les sauts de chaque chemin possible."
+    },
+    {
+      "q": "Pour transférer un fichier sans aucune perte de données, quel protocole de transport ?",
+      "opts": ["UDP", "TCP", "OSPF", "DNS"],
+      "ok": 1,
+      "why": "Le transfert de fichier exige une fiabilité totale : TCP avec ses accusés de réception et retransmissions."
+    },
+    {
+      "q": "Deux chemins relient A à B : l'un de 3 sauts sur liens lents, l'autre de 4 sauts sur liens rapides. Lequel OSPF choisit-il a priori ?",
+      "opts": ["Celui de 3 sauts (moins de routeurs)", "Celui de 4 sauts si son coût total est plus faible", "Toujours le premier trouvé", "Aucun, OSPF ne route pas"],
+      "ok": 1,
+      "why": "OSPF compare les coûts (liés au débit) : un chemin plus long en sauts mais plus rapide peut avoir un coût total inférieur."
+    },
+    {
+      "q": "Pour analyser l'ordre dans lequel les en-têtes sont ajoutés à un message envoyé, quelle notion mobiliser ?",
+      "opts": ["Le masque de sous-réseau", "L'encapsulation dans les couches TCP/IP", "La commutation de circuits", "Le chiffrement TLS"],
+      "ok": 1,
+      "why": "L'encapsulation décrit l'ajout successif d'en-têtes en descendant les couches (application → accès réseau)."
+    },
+    {
+      "q": "Une requête web doit être sécurisée pour protéger un mot de passe. Que faut-il utiliser ?",
+      "opts": ["HTTP sur le port 80", "HTTPS (TLS) sur le port 443", "UDP", "RIP"],
+      "ok": 1,
+      "why": "HTTPS chiffre les échanges via TLS (port 443), évitant que le mot de passe circule en clair."
+    }
+  ]
+}

@@ -1,0 +1,230 @@
+{
+  "id": "diviser-pour-regner",
+  "tag": "Algorithmique",
+  "title": "Diviser pour régner",
+  "intro": "Diviser pour régner (en anglais <em>divide and conquer</em>) est un paradigme de conception d'algorithmes. L'idée : au lieu d'attaquer un gros problème d'un seul bloc, on le coupe en sous-problèmes plus petits du même type, on les résout (souvent récursivement), puis on assemble leurs solutions pour obtenir la réponse globale. Ce schéma transforme des algorithmes naïfs en $O(n)$ ou $O(n^2)$ en algorithmes bien plus rapides comme $O(\\log n)$ ou $O(n\\log n)$. Les grands classiques au programme : la recherche dichotomique, le tri fusion, l'exponentiation rapide et la rotation d'image.",
+  "objectifs": [
+    "Énoncer les trois étapes du paradigme : diviser, régner, combiner.",
+    "Reconnaître qu'un algorithme relève du paradigme diviser pour régner.",
+    "Écrire et comprendre la recherche dichotomique et le tri fusion en Python.",
+    "Justifier le gain de complexité par rapport à une approche naïve.",
+    "Associer chaque algorithme classique à sa complexité ($O(\\log n)$, $O(n\\log n)$...).",
+    "Distinguer diviser pour régner d'une simple récursivité."
+  ],
+  "cours": [
+    {
+      "t": "Les trois étapes",
+      "d": "Un algorithme diviser pour régner se déroule toujours en trois temps. <strong>1. DIVISER</strong> : on découpe le problème en plusieurs sous-problèmes de même nature mais de taille plus petite (souvent deux moitiés). <strong>2. RÉGNER</strong> : on résout chaque sous-problème, généralement par un appel récursif ; quand la taille devient assez petite (le cas de base, par exemple un tableau d'un seul élément), on résout directement. <strong>3. COMBINER</strong> : on assemble les solutions des sous-problèmes pour reconstruire la solution du problème initial. L'étape de combinaison est essentielle : c'est elle qui distingue le paradigme d'une récursivité quelconque."
+    },
+    {
+      "t": "Recherche dichotomique",
+      "d": "Pour chercher une valeur dans un <strong>tableau trié</strong>, on compare la cible à l'élément du milieu. Si elle est plus petite, on recommence dans la moitié gauche ; si elle est plus grande, dans la moitié droite ; sinon on a trouvé. À chaque étape la zone de recherche est divisée par deux, d'où une complexité en $O(\\log n)$. La combinaison ici est triviale (on renvoie directement le résultat de la moitié explorée). <strong>Attention</strong> : la dichotomie ne fonctionne que si le tableau est trié."
+    },
+    {
+      "t": "Tri fusion",
+      "d": "Le tri fusion (<em>merge sort</em>) coupe le tableau en deux moitiés (DIVISER), trie récursivement chaque moitié (RÉGNER), puis fusionne les deux moitiés triées en parcourant simultanément leurs éléments du plus petit au plus grand (COMBINER). La fusion de deux sous-tableaux de taille totale $n$ coûte $O(n)$, et il y a $\\log n$ niveaux de découpage, d'où une complexité globale en $O(n\\log n)$, bien meilleure que le $O(n^2)$ du tri par sélection ou par insertion dans le pire cas."
+    },
+    {
+      "t": "Exponentiation rapide",
+      "d": "Pour calculer $x^n$, l'approche naïve fait $n-1$ multiplications, soit $O(n)$. L'exponentiation rapide remarque que $x^n = (x^{n/2})^2$ si $n$ est pair, et $x^n = x \\times (x^{(n-1)/2})^2$ si $n$ est impair. On divise donc l'exposant par deux à chaque étape : la complexité tombe à $O(\\log n)$ multiplications."
+    },
+    {
+      "t": "Lien avec la récursivité et gain de complexité",
+      "d": "Le paradigme s'exprime presque toujours par des appels récursifs : la fonction s'appelle elle-même sur des données plus petites jusqu'au cas de base. Tout algorithme diviser pour régner est récursif, mais l'inverse est faux : une fonction récursive qui ne découpe pas le problème en sous-problèmes indépendants (par exemple le calcul de la factorielle) n'est pas du diviser pour régner. Le gain vient du fait que diviser la taille par deux à chaque étape engendre un coût logarithmique au lieu de linéaire."
+    }
+  ],
+  "formulaireTitre": "Algorithmes classiques et complexités",
+  "formulaire": [
+    ["Recherche dichotomique (tableau trié)", "$O(\\log n)$"],
+    ["Recherche séquentielle (naïve)", "$O(n)$"],
+    ["Tri fusion (merge sort)", "$O(n\\log n)$"],
+    ["Tri par insertion / sélection (pire cas)", "$O(n^2)$"],
+    ["Exponentiation rapide", "$O(\\log n)$"],
+    ["Exponentiation naïve", "$O(n)$"],
+    ["Fusion de deux tableaux triés (taille n)", "$O(n)$"],
+    ["Rotation d'image par blocs (n pixels)", "$O(n)$"],
+    ["Nombre de niveaux de découpage par moitié", "$\\log_2 n$"]
+  ],
+  "methodes": [
+    {
+      "t": "Écrire un algorithme diviser pour régner",
+      "etapes": [
+        "Identifier le cas de base (problème assez petit pour être résolu directement, ex. tableau de 0 ou 1 élément).",
+        "DIVISER : découper les données en sous-problèmes de même nature et de taille moitié.",
+        "RÉGNER : résoudre chaque sous-problème par un appel récursif.",
+        "COMBINER : fusionner / assembler les solutions partielles en la solution finale.",
+        "Vérifier que la taille décroît à chaque appel pour garantir l'arrêt."
+      ]
+    },
+    {
+      "t": "Coder une recherche dichotomique",
+      "etapes": [
+        "S'assurer que le tableau est trié (condition indispensable).",
+        "Initialiser deux indices g = 0 et d = len(t) - 1.",
+        "Tant que g &lt;= d : calculer m = (g + d) // 2.",
+        "Si t[m] == cible renvoyer m ; si t[m] &lt; cible faire g = m + 1 ; sinon d = m - 1.",
+        "Si la boucle se termine sans trouver, renvoyer une valeur d'échec (ex. -1)."
+      ]
+    },
+    {
+      "t": "Coder un tri fusion",
+      "etapes": [
+        "Si le tableau a 0 ou 1 élément, il est déjà trié : le renvoyer (cas de base).",
+        "DIVISER : couper le tableau en deux moitiés à l'indice du milieu.",
+        "RÉGNER : trier récursivement chaque moitié.",
+        "COMBINER : fusionner les deux moitiés triées avec deux indices qui avancent.",
+        "Renvoyer le tableau fusionné."
+      ]
+    }
+  ],
+  "annales": [
+    {"y": 2024, "s": "Recherche dichotomique dans un tableau trié et analyse de sa complexité logarithmique.", "loc": "Métropole"},
+    {"y": 2023, "s": "Tri fusion : compléter la fonction de fusion et justifier la complexité $O(n\\log n)$.", "loc": "Métropole"},
+    {"y": 2022, "s": "Algorithme récursif diviser pour régner et étude du nombre d'appels.", "loc": "Centres étrangers"}
+  ],
+  "piege": "Le piège le plus fréquent : oublier l'étape de COMBINAISON et croire que tout algorithme récursif est du diviser pour régner. La factorielle est récursive mais ne découpe pas le problème en sous-problèmes indépendants : ce n'est pas du diviser pour régner. Autre erreur classique : appliquer la recherche dichotomique à un tableau NON trié, ce qui donne des résultats faux.",
+  "qcm": [
+    {
+      "q": "Quelles sont les trois étapes du paradigme diviser pour régner, dans l'ordre ?",
+      "opts": ["Trier, chercher, fusionner", "Diviser, régner, combiner", "Initialiser, boucler, renvoyer", "Découper, trier, afficher"],
+      "ok": 1,
+      "why": "Le paradigme se décompose en DIVISER (découper en sous-problèmes), RÉGNER (résoudre récursivement), puis COMBINER (assembler les solutions)."
+    },
+    {
+      "q": "Quelle est la complexité de la recherche dichotomique dans un tableau de taille n ?",
+      "opts": ["$O(n)$", "$O(n^2)$", "$O(\\log n)$", "$O(n\\log n)$"],
+      "ok": 2,
+      "why": "À chaque étape la zone de recherche est divisée par deux, ce qui donne environ $\\log_2 n$ étapes, soit $O(\\log n)$."
+    },
+    {
+      "q": "Quelle est la complexité du tri fusion ?",
+      "opts": ["$O(n\\log n)$", "$O(n^2)$", "$O(\\log n)$", "$O(n)$"],
+      "ok": 0,
+      "why": "Il y a $\\log n$ niveaux de découpage et chaque niveau coûte $O(n)$ pour la fusion, soit $O(n\\log n)$ au total."
+    },
+    {
+      "q": "Quelle condition est INDISPENSABLE pour appliquer la recherche dichotomique ?",
+      "opts": ["Le tableau doit contenir des entiers", "Le tableau doit être trié", "Le tableau doit avoir une taille paire", "Le tableau ne doit pas contenir de doublons"],
+      "ok": 1,
+      "why": "La dichotomie compare la cible au milieu pour éliminer une moitié : cela n'a de sens que si le tableau est trié."
+    },
+    {
+      "q": "Dans le tri fusion, que fait précisément l'étape de COMBINAISON ?",
+      "opts": ["Elle coupe le tableau en deux", "Elle trie chaque moitié récursivement", "Elle fusionne deux sous-tableaux déjà triés en un seul trié", "Elle choisit l'élément pivot"],
+      "ok": 2,
+      "why": "La combinaison du tri fusion est l'opération de fusion : parcourir deux tableaux triés pour produire un seul tableau trié."
+    },
+    {
+      "q": "Quelle est la complexité de l'exponentiation rapide pour calculer $x^n$ ?",
+      "opts": ["$O(n)$", "$O(\\log n)$", "$O(n^2)$", "$O(1)$"],
+      "ok": 1,
+      "why": "On divise l'exposant par deux à chaque étape grâce à $x^n = (x^{n/2})^2$, d'où environ $\\log_2 n$ multiplications, soit $O(\\log n)$."
+    },
+    {
+      "q": "Parmi ces algorithmes, lequel n'est PAS un exemple de diviser pour régner ?",
+      "opts": ["Tri fusion", "Recherche dichotomique", "Calcul itératif d'une somme avec une boucle", "Exponentiation rapide"],
+      "ok": 2,
+      "why": "Une simple boucle qui additionne les éléments ne découpe pas le problème en sous-problèmes : ce n'est pas du diviser pour régner."
+    },
+    {
+      "q": "Pourquoi le tri fusion est-il préférable au tri par insertion sur de grands tableaux ?",
+      "opts": ["Parce qu'il utilise moins de mémoire", "Parce que sa complexité $O(n\\log n)$ est meilleure que le $O(n^2)$ du pire cas du tri par insertion", "Parce qu'il ne nécessite pas que le tableau soit trié", "Parce qu'il est plus simple à écrire"],
+      "ok": 1,
+      "why": "Sur de grands tableaux, $n\\log n$ croît bien plus lentement que $n^2$, donc le tri fusion est nettement plus rapide."
+    },
+    {
+      "q": "Combien de niveaux de découpage par moitié successifs un problème de taille n engendre-t-il (avant d'atteindre la taille 1) ?",
+      "opts": ["$n$ niveaux", "$n^2$ niveaux", "environ $\\log_2 n$ niveaux", "2 niveaux"],
+      "ok": 2,
+      "why": "Diviser la taille par deux à chaque étape jusqu'à atteindre 1 demande environ $\\log_2 n$ divisions."
+    },
+    {
+      "q": "Dans une recherche dichotomique, après avoir comparé la cible au milieu m et constaté que la cible est plus grande que t[m], que fait-on ?",
+      "opts": ["On cherche dans la moitié gauche", "On cherche dans la moitié droite", "On renvoie -1", "On recommence depuis le début"],
+      "ok": 1,
+      "why": "Le tableau étant trié, si la cible est plus grande que t[m], elle ne peut se trouver que dans la moitié droite."
+    },
+    {
+      "q": "Qu'est-ce que le cas de base dans un algorithme diviser pour régner ?",
+      "opts": ["Le premier appel de la fonction", "Le problème devenu assez petit pour être résolu directement sans nouvel appel récursif", "L'étape de combinaison des solutions", "Le plus grand sous-problème"],
+      "ok": 1,
+      "why": "Le cas de base arrête la récursion : par exemple un tableau de 0 ou 1 élément est déjà trié, on le renvoie tel quel."
+    },
+    {
+      "q": "Quelle affirmation est correcte sur le lien entre récursivité et diviser pour régner ?",
+      "opts": ["Tout algorithme récursif est du diviser pour régner", "Tout algorithme diviser pour régner est récursif, mais l'inverse est faux", "Diviser pour régner exclut la récursivité", "Les deux notions sont strictement équivalentes"],
+      "ok": 1,
+      "why": "Le paradigme s'appuie sur la récursion, mais une fonction récursive (ex. factorielle) qui ne découpe pas en sous-problèmes indépendants n'est pas du diviser pour régner."
+    }
+  ],
+  "flash": [
+    {"front": "Quelles sont les 3 étapes du paradigme diviser pour régner ?", "back": "Diviser (découper en sous-problèmes), Régner (résoudre récursivement), Combiner (assembler les solutions)."},
+    {"front": "Complexité de la recherche dichotomique ?", "back": "$O(\\log n)$ (la zone de recherche est divisée par deux à chaque étape)."},
+    {"front": "Complexité du tri fusion ?", "back": "$O(n\\log n)$ ($\\log n$ niveaux, $O(n)$ par niveau)."},
+    {"front": "Condition indispensable à la recherche dichotomique ?", "back": "Le tableau doit être TRIÉ."},
+    {"front": "Complexité de l'exponentiation rapide ?", "back": "$O(\\log n)$ (on divise l'exposant par deux à chaque étape)."},
+    {"front": "Que fait l'étape COMBINER dans le tri fusion ?", "back": "Elle fusionne deux sous-tableaux déjà triés en un seul tableau trié, en coût $O(n)$."},
+    {"front": "Pourquoi le tri fusion bat le tri par insertion sur de grands tableaux ?", "back": "$O(n\\log n)$ croît bien plus lentement que $O(n^2)$ (pire cas du tri par insertion)."},
+    {"front": "Tout algorithme récursif est-il du diviser pour régner ?", "back": "Non. Le diviser pour régner est récursif, mais une récursivité sans découpage en sous-problèmes (ex. factorielle) n'en est pas."},
+    {"front": "Qu'est-ce que le cas de base ?", "back": "Le problème assez petit pour être résolu directement, qui arrête la récursion (ex. tableau de 0 ou 1 élément)."},
+    {"front": "Identité utilisée par l'exponentiation rapide ?", "back": "$x^n = (x^{n/2})^2$ si n pair, $x^n = x \\times (x^{(n-1)/2})^2$ si n impair."},
+    {"front": "Complexité de l'exponentiation NAÏVE ?", "back": "$O(n)$ (on fait $n-1$ multiplications successives)."},
+    {"front": "Donne 4 exemples classiques de diviser pour régner.", "back": "Recherche dichotomique, tri fusion, exponentiation rapide, rotation d'image."}
+  ],
+  "vraifaux": [
+    {"q": "La recherche dichotomique fonctionne sur n'importe quel tableau, trié ou non.", "v": false, "why": "Faux : la dichotomie EXIGE un tableau trié, sinon éliminer une moitié n'a aucun sens et le résultat est faux."},
+    {"q": "Le tri fusion a une complexité de $O(n\\log n)$.", "v": true, "why": "Vrai : $\\log n$ niveaux de découpage, chacun en $O(n)$ pour la fusion."},
+    {"q": "Tout algorithme diviser pour régner est récursif.", "v": true, "why": "Vrai : le paradigme s'appuie sur des appels récursifs jusqu'au cas de base."},
+    {"q": "Toute fonction récursive relève du paradigme diviser pour régner.", "v": false, "why": "Faux : la factorielle est récursive mais ne découpe pas le problème en sous-problèmes indépendants."},
+    {"q": "L'étape de combinaison est facultative dans le paradigme diviser pour régner.", "v": false, "why": "Faux : la combinaison des solutions partielles est une étape essentielle du paradigme."},
+    {"q": "L'exponentiation rapide calcule $x^n$ en $O(\\log n)$ multiplications.", "v": true, "why": "Vrai : on divise l'exposant par deux à chaque étape grâce à $x^n = (x^{n/2})^2$."},
+    {"q": "La recherche dichotomique a une complexité de $O(n)$.", "v": false, "why": "Faux : elle est en $O(\\log n)$ car la zone de recherche est divisée par deux à chaque étape."},
+    {"q": "Dans le tri fusion, on commence par fusionner avant de découper.", "v": false, "why": "Faux : on découpe d'abord (diviser), on trie les moitiés (régner), puis on fusionne (combiner)."},
+    {"q": "Le gain du diviser pour régner vient du fait que diviser la taille par deux donne un coût logarithmique.", "v": true, "why": "Vrai : passer de $n$ à $\\log n$ étapes est la source du gain de complexité."},
+    {"q": "Un tri par insertion est plus efficace qu'un tri fusion sur un très grand tableau quelconque.", "v": false, "why": "Faux : le pire cas du tri par insertion est $O(n^2)$, bien moins bon que le $O(n\\log n)$ du tri fusion."}
+  ],
+  "qmethode": [
+    {
+      "q": "On veut chercher rapidement si une valeur est présente dans un tableau déjà trié. Quelle méthode choisir ?",
+      "opts": ["La recherche dichotomique", "Une boucle de recherche séquentielle", "Un tri fusion", "Une exponentiation rapide"],
+      "ok": 0,
+      "why": "Le tableau est trié : la dichotomie trouve la valeur en $O(\\log n)$, bien plus vite que le parcours séquentiel en $O(n)$."
+    },
+    {
+      "q": "On doit trier un très grand tableau en garantissant une complexité $O(n\\log n)$ même dans le pire cas. Quelle approche diviser pour régner ?",
+      "opts": ["Le tri par insertion", "Le tri fusion", "La recherche dichotomique", "L'exponentiation rapide"],
+      "ok": 1,
+      "why": "Le tri fusion garantit $O(n\\log n)$ dans tous les cas, contrairement au tri par insertion en $O(n^2)$ au pire."
+    },
+    {
+      "q": "On veut calculer $2^{1000}$ avec le moins de multiplications possible. Quelle méthode ?",
+      "opts": ["Multiplier 2 par lui-même 999 fois", "L'exponentiation rapide", "La recherche dichotomique", "Le tri fusion"],
+      "ok": 1,
+      "why": "L'exponentiation rapide divise l'exposant par deux à chaque étape : environ $\\log_2 1000 \\approx 10$ étapes au lieu de 999."
+    },
+    {
+      "q": "Un élève code une fonction récursive mais elle ne se termine jamais. Quel élément a-t-il probablement oublié ?",
+      "opts": ["L'étape de combinaison", "Le cas de base qui arrête la récursion", "Le tri du tableau", "L'affichage du résultat"],
+      "ok": 1,
+      "why": "Sans cas de base, la fonction s'appelle indéfiniment : il faut un test qui résout directement le petit problème et stoppe la récursion."
+    },
+    {
+      "q": "On applique une recherche dichotomique et on obtient des résultats faux. Quelle est la cause la plus probable ?",
+      "opts": ["Le tableau n'est pas trié", "Le tableau contient des doublons", "Le tableau est trop grand", "La taille du tableau est impaire"],
+      "ok": 0,
+      "why": "La dichotomie suppose un tableau trié ; appliquée à un tableau non trié, elle élimine de mauvaises moitiés et renvoie des résultats faux."
+    },
+    {
+      "q": "Pour analyser pourquoi un algorithme diviser pour régner est efficace, sur quoi raisonne-t-on ?",
+      "opts": ["Le nombre de niveaux de découpage et le coût par niveau", "La couleur des données", "Le nombre de variables utilisées", "La longueur du code source"],
+      "ok": 0,
+      "why": "La complexité se déduit du nombre de niveaux (souvent $\\log n$) multiplié par le coût de chaque niveau (souvent $O(n)$ pour la combinaison)."
+    },
+    {
+      "q": "On hésite à qualifier un algorithme de diviser pour régner. Quel critère est décisif ?",
+      "opts": ["Il utilise une boucle while", "Il découpe le problème en sous-problèmes de même nature puis combine leurs solutions", "Il manipule un tableau", "Il affiche un résultat à la fin"],
+      "ok": 1,
+      "why": "Le critère est le découpage en sous-problèmes indépendants de même nature suivi d'une combinaison : sans cela, ce n'est pas du diviser pour régner."
+    }
+  ]
+}

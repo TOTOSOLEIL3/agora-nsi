@@ -1,0 +1,242 @@
+{
+  "id": "architecture-os",
+  "tag": "Architecture & réseaux",
+  "title": "Architecture & systèmes d'exploitation",
+  "intro": "Un ordinateur, c'est du matériel piloté par du logiciel. Ce chapitre relie les deux : d'abord le modèle de von Neumann qui décrit comment une machine exécute un programme stocké en mémoire (unité de commande, UAL, mémoire, entrées-sorties, bus), puis le système d'exploitation qui partage ces ressources entre plusieurs programmes. On y voit la vie d'un processus, l'ordonnancement par le système, le temps partagé, l'interblocage, et enfin le système de fichiers avec les commandes shell de base et les droits. La distinction clé à graver : un programme est un fichier inerte sur le disque, un processus est ce programme en cours d'exécution.",
+  "objectifs": [
+    "Décrire le modèle de von Neumann et le rôle de chaque unité (commande, UAL, mémoire, E/S, bus).",
+    "Expliquer la notion de programme stocké et le rôle du processeur (registres, horloge).",
+    "Distinguer un programme d'un processus et nommer les états d'un processus (prêt, élu, bloqué).",
+    "Comprendre l'ordonnancement, le temps partagé et le phénomène d'interblocage (deadlock).",
+    "Utiliser les commandes shell de base pour naviguer dans un système de fichiers (chemins absolu/relatif).",
+    "Identifier le rôle du système d'exploitation dans la gestion des ressources et des droits."
+  ],
+  "cours": [
+    {
+      "t": "Le modèle de von Neumann",
+      "d": "La quasi-totalité des ordinateurs suivent le modèle proposé par John von Neumann (1945). La machine est organisée autour de quatre grands composants reliés par des bus : l'<b>unité de commande</b> (elle lit, décode et déclenche l'exécution des instructions), l'<b>unité arithmétique et logique (UAL)</b> qui effectue les calculs (additions, comparaisons, opérations logiques ET/OU), la <b>mémoire</b> (qui stocke à la fois les données ET les instructions du programme) et les <b>entrées-sorties (E/S)</b> qui communiquent avec l'extérieur (clavier, écran, disque, réseau). L'unité de commande et l'UAL forment ensemble le <b>processeur</b> (CPU). Les composants échangent via des <b>bus</b> : le bus de données (transporte les valeurs), le bus d'adresses (désigne la case mémoire visée) et le bus de commande (signaux de contrôle, lecture/écriture)."
+    },
+    {
+      "t": "Programme stocké et processeur",
+      "d": "L'idée centrale de von Neumann est le <b>programme stocké</b> : les instructions sont rangées en mémoire au même titre que les données, codées en binaire. Le processeur les exécute une par une dans un cycle répété : lire l'instruction (fetch), la décoder, l'exécuter. Pour cela il dispose de <b>registres</b>, mémoires internes minuscules mais ultra-rapides : le compteur ordinal (ou compteur de programme) qui pointe l'adresse de la prochaine instruction, le registre d'instruction, et des registres de travail (accumulateurs). Le rythme est donné par l'<b>horloge</b> : à chaque coup d'horloge (mesuré en hertz, GHz pour des milliards par seconde) le processeur avance. Une fréquence plus élevée signifie plus d'opérations par seconde, mais aussi plus de chaleur dégagée."
+    },
+    {
+      "t": "Le système d'exploitation",
+      "d": "Le <b>système d'exploitation</b> (OS : Linux, Windows, macOS, Android…) est le logiciel qui sert d'<b>intermédiaire entre le matériel et les autres logiciels</b>. Sans lui, chaque application devrait piloter elle-même le disque, l'écran ou le réseau. Ses rôles principaux : <b>gérer les ressources</b> (processeur, mémoire vive, périphériques, fichiers) et les répartir entre les programmes ; offrir une <b>interface</b> au programmeur (les appels système : ouvrir un fichier, créer un processus…) et à l'utilisateur (interface graphique ou ligne de commande, le shell) ; assurer la <b>protection</b> (un programme ne doit pas écraser la mémoire d'un autre). C'est l'OS qui décide quel programme utilise le processeur à un instant donné."
+    },
+    {
+      "t": "Processus, états et ordonnancement",
+      "d": "Un <b>processus</b> est un <b>programme en cours d'exécution</b> : il possède son code, ses données et son contexte (registres, mémoire allouée). Un même programme peut donner naissance à plusieurs processus. Comme un seul cœur ne peut exécuter qu'un processus à la fois, l'OS fait du <b>temps partagé</b> : il alterne très vite entre les processus, donnant l'illusion qu'ils s'exécutent simultanément. Le composant qui choisit le prochain processus à faire tourner est l'<b>ordonnanceur</b> (scheduler). Un processus passe par trois états : <b>prêt</b> (il attend le processeur), <b>élu</b> (il s'exécute, il a le processeur) et <b>bloqué</b> (il attend un événement, par exemple la fin d'une lecture disque ou une saisie clavier). Transitions typiques : prêt → élu (l'ordonnanceur le choisit), élu → prêt (son temps de calcul est écoulé), élu → bloqué (il demande une ressource indisponible), bloqué → prêt (la ressource arrive)."
+    },
+    {
+      "t": "Interblocage, système de fichiers et droits",
+      "d": "L'<b>interblocage</b> (deadlock) survient quand plusieurs processus s'attendent <b>mutuellement</b> et indéfiniment : le processus A détient la ressource R1 et réclame R2, pendant que B détient R2 et réclame R1. Aucun ne peut avancer ni libérer ce qu'il garde : ils sont bloqués pour toujours. L'OS organise aussi le stockage via le <b>système de fichiers</b> : une arborescence de répertoires partant de la <b>racine</b> (notée <code>/</code> sous Unix/Linux). On désigne un fichier par un <b>chemin absolu</b> (qui part de la racine, ex. <code>/home/theo/cours.txt</code>) ou un <b>chemin relatif</b> (qui part du répertoire courant, ex. <code>cours.txt</code> ou <code>../docs/cours.txt</code>). Chaque fichier porte des <b>droits/permissions</b> (lecture r, écriture w, exécution x) accordés au propriétaire, au groupe et aux autres ; on les modifie avec <code>chmod</code>."
+    }
+  ],
+  "formulaireTitre": "Commandes shell utiles",
+  "formulaire": [
+    ["<code>pwd</code>", "Affiche le chemin du répertoire courant (print working directory)"],
+    ["<code>ls -l</code>", "Liste le contenu du répertoire (option -l = détails, droits, taille)"],
+    ["<code>cd dossier</code>", "Change de répertoire ; <code>cd ..</code> remonte d'un niveau, <code>cd /</code> va à la racine"],
+    ["<code>mkdir projet</code>", "Crée un nouveau répertoire (make directory)"],
+    ["<code>cat fichier.txt</code>", "Affiche le contenu d'un fichier texte"],
+    ["<code>cp src dst</code>", "Copie un fichier ou un répertoire (copy)"],
+    ["<code>mv src dst</code>", "Déplace ou renomme un fichier (move)"],
+    ["<code>rm fichier</code>", "Supprime un fichier (remove) ; <code>rm -r</code> pour un dossier"],
+    ["<code>chmod u+x prog</code>", "Modifie les droits (ici : ajoute le droit d'exécution au propriétaire)"],
+    ["<code>man ls</code>", "Affiche le manuel d'une commande (aide intégrée)"]
+  ],
+  "methodes": [
+    {
+      "t": "Naviguer dans l'arborescence avec le shell",
+      "etapes": [
+        "Affiche où tu te trouves avec <code>pwd</code>.",
+        "Liste le contenu pour voir les sous-dossiers disponibles avec <code>ls -l</code>.",
+        "Entre dans un sous-dossier avec <code>cd nom_du_dossier</code> (chemin relatif).",
+        "Pour remonter d'un cran utilise <code>cd ..</code> ; pour aller directement quelque part, donne un chemin absolu commençant par <code>/</code>.",
+        "Re-vérifie ta position avec <code>pwd</code> avant toute action destructive (rm, mv)."
+      ]
+    },
+    {
+      "t": "Distinguer programme et processus dans un exercice",
+      "etapes": [
+        "Repère si l'énoncé parle d'un fichier au repos sur le disque : c'est un programme.",
+        "Repère s'il parle d'exécution, d'états, de mémoire occupée ou d'ordonnancement : c'est un processus.",
+        "Rappelle-toi qu'un seul programme peut engendrer plusieurs processus (ex. plusieurs onglets d'un navigateur).",
+        "Pour décrire la vie du processus, place-le dans l'un des trois états : prêt, élu ou bloqué.",
+        "Justifie chaque changement d'état par sa cause (choix de l'ordonnanceur, attente d'une E/S, fin du quantum de temps)."
+      ]
+    },
+    {
+      "t": "Reconnaître une situation d'interblocage",
+      "etapes": [
+        "Identifie au moins deux processus et au moins deux ressources partagées.",
+        "Vérifie que chaque processus détient une ressource ET en attend une autre.",
+        "Vérifie que les attentes forment un cycle (A attend B qui attend A).",
+        "Conclus : si le cycle existe et qu'aucune ressource n'est libérée, c'est un interblocage ; aucun processus ne pourra avancer."
+      ]
+    }
+  ],
+  "annales": [
+    {
+      "y": 2024,
+      "s": "Exercice sur les processus : description des états (prêt, élu, bloqué) et du rôle de l'ordonnanceur dans un système à temps partagé.",
+      "loc": "Métropole"
+    },
+    {
+      "y": 2023,
+      "s": "Système de fichiers et commandes shell : navigation dans une arborescence, chemins absolus/relatifs et lecture des permissions.",
+      "loc": "Métropole"
+    },
+    {
+      "y": 2022,
+      "s": "Architecture de von Neumann et notion d'interblocage entre processus se partageant des ressources.",
+      "loc": "Centres étrangers"
+    }
+  ],
+  "piege": "Le piège n°1 : confondre PROGRAMME et PROCESSUS. Un programme est un fichier inerte stocké sur le disque ; un processus est ce programme une fois lancé, en cours d'exécution en mémoire. Un même programme peut donner plusieurs processus à la fois. Piège n°2 : croire qu'un processus bloqué attend le processeur — non, le bloqué attend un événement extérieur (E/S), c'est le processus PRÊT qui attend le processeur. Piège n°3 : confondre chemin absolu (part toujours de la racine <code>/</code>) et chemin relatif (part du répertoire courant). Si un chemin commence par <code>/</code>, il est absolu.",
+  "qcm": [
+    {
+      "q": "Dans le modèle de von Neumann, quel composant effectue les calculs arithmétiques et logiques ?",
+      "opts": ["L'unité de commande", "L'UAL (unité arithmétique et logique)", "Le bus de données", "La mémoire vive"],
+      "ok": 1,
+      "why": "L'UAL réalise les opérations (additions, comparaisons, ET/OU). L'unité de commande, elle, lit et décode les instructions."
+    },
+    {
+      "q": "Qu'est-ce qu'un processus ?",
+      "opts": ["Un fichier exécutable sur le disque", "Un programme en cours d'exécution", "Un composant matériel du processeur", "Un répertoire du système de fichiers"],
+      "ok": 1,
+      "why": "Un processus est un programme en cours d'exécution, avec son contexte (registres, mémoire). Le fichier sur le disque, lui, est le programme."
+    },
+    {
+      "q": "Quels sont les trois états classiques d'un processus ?",
+      "opts": ["Ouvert, fermé, suspendu", "Prêt, élu, bloqué", "Compilé, exécuté, terminé", "Lecture, écriture, exécution"],
+      "ok": 1,
+      "why": "Un processus est soit prêt (attend le processeur), soit élu (s'exécute), soit bloqué (attend un événement comme une E/S)."
+    },
+    {
+      "q": "Quel composant logiciel décide quel processus obtient le processeur ?",
+      "opts": ["L'ordonnanceur (scheduler) du système d'exploitation", "L'UAL", "Le compteur ordinal", "Le bus de commande"],
+      "ok": 0,
+      "why": "L'ordonnanceur, partie de l'OS, choisit le prochain processus à exécuter et organise le temps partagé."
+    },
+    {
+      "q": "Qu'est-ce qu'un interblocage (deadlock) ?",
+      "opts": ["Un processus qui consomme tout le processeur", "Une situation où des processus s'attendent mutuellement et indéfiniment", "Une erreur de compilation du programme", "La saturation de la mémoire vive"],
+      "ok": 1,
+      "why": "Dans un interblocage, chaque processus détient une ressource et attend une ressource détenue par un autre : un cycle d'attente bloque tout le monde."
+    },
+    {
+      "q": "Quelle commande affiche le chemin du répertoire courant ?",
+      "opts": ["<code>cd</code>", "<code>ls</code>", "<code>pwd</code>", "<code>cat</code>"],
+      "ok": 2,
+      "why": "<code>pwd</code> (print working directory) affiche le répertoire dans lequel on se trouve. <code>cd</code> change de répertoire, <code>ls</code> liste le contenu."
+    },
+    {
+      "q": "Lequel de ces chemins est un chemin ABSOLU ?",
+      "opts": ["<code>cours.txt</code>", "<code>../docs/cours.txt</code>", "<code>./cours.txt</code>", "<code>/home/theo/cours.txt</code>"],
+      "ok": 3,
+      "why": "Un chemin absolu commence par la racine <code>/</code>. Les autres partent du répertoire courant : ce sont des chemins relatifs."
+    },
+    {
+      "q": "Quel est le rôle principal d'un système d'exploitation ?",
+      "opts": ["Compiler les programmes en langage machine", "Servir d'intermédiaire entre le matériel et les logiciels et gérer les ressources", "Fournir le courant électrique aux composants", "Stocker définitivement les données sur le disque"],
+      "ok": 1,
+      "why": "L'OS fait l'interface matériel/logiciel et répartit les ressources (processeur, mémoire, périphériques) entre les programmes."
+    },
+    {
+      "q": "Que désigne le \"programme stocké\" dans le modèle de von Neumann ?",
+      "opts": ["Les instructions sont rangées en mémoire comme les données", "Le programme est gravé une fois pour toutes dans le processeur", "Le programme est conservé uniquement sur le réseau", "Le programme ne peut pas être modifié"],
+      "ok": 0,
+      "why": "L'apport de von Neumann : instructions et données cohabitent dans la même mémoire, codées en binaire ; le processeur lit les instructions une à une."
+    },
+    {
+      "q": "Quel registre indique l'adresse de la prochaine instruction à exécuter ?",
+      "opts": ["L'accumulateur", "Le compteur ordinal (compteur de programme)", "Le registre de données mémoire", "Le bus d'adresses"],
+      "ok": 1,
+      "why": "Le compteur ordinal pointe l'adresse de la prochaine instruction ; il est incrémenté à chaque cycle (ou modifié lors d'un saut)."
+    },
+    {
+      "q": "Un processus passe de l'état \"élu\" à l'état \"bloqué\". Quelle en est la cause la plus probable ?",
+      "opts": ["L'ordonnanceur l'a choisi", "Il attend une entrée-sortie (ex. lecture disque ou clavier)", "Son calcul est terminé avec succès", "Il vient d'être créé"],
+      "ok": 1,
+      "why": "Un processus se bloque quand il réclame une ressource ou un événement non encore disponible, typiquement une E/S. Il redeviendra prêt quand la ressource arrivera."
+    },
+    {
+      "q": "Quelle commande supprime un fichier sous Unix/Linux ?",
+      "opts": ["<code>mv</code>", "<code>cp</code>", "<code>rm</code>", "<code>mkdir</code>"],
+      "ok": 2,
+      "why": "<code>rm</code> (remove) supprime un fichier ; <code>rm -r</code> supprime un répertoire et son contenu. <code>mv</code> déplace, <code>cp</code> copie, <code>mkdir</code> crée un dossier."
+    }
+  ],
+  "flash": [
+    {"front": "Quels sont les composants du modèle de von Neumann ?", "back": "Unité de commande, UAL (unité arithmétique et logique), mémoire, entrées-sorties, le tout relié par des bus."},
+    {"front": "Différence entre programme et processus ?", "back": "Le programme est un fichier inerte sur le disque ; le processus est ce programme en cours d'exécution en mémoire."},
+    {"front": "Que fait l'unité de commande ?", "back": "Elle lit, décode et déclenche l'exécution des instructions (elle pilote le processeur)."},
+    {"front": "Quels sont les trois états d'un processus ?", "back": "Prêt (attend le processeur), élu (s'exécute), bloqué (attend un événement / une E/S)."},
+    {"front": "Qu'est-ce que l'ordonnanceur ?", "back": "Le composant de l'OS qui choisit quel processus prêt obtient le processeur (gère le temps partagé)."},
+    {"front": "Qu'est-ce qu'un interblocage (deadlock) ?", "back": "Plusieurs processus s'attendent mutuellement et indéfiniment ; chacun détient une ressource que l'autre réclame."},
+    {"front": "Que fait la commande <code>pwd</code> ?", "back": "Elle affiche le chemin du répertoire courant (print working directory)."},
+    {"front": "Chemin absolu vs chemin relatif ?", "back": "L'absolu part de la racine <code>/</code> ; le relatif part du répertoire courant (ex. <code>../</code> remonte d'un cran)."},
+    {"front": "Que désigne la notion de \"programme stocké\" ?", "back": "Les instructions sont rangées en mémoire, au même titre que les données, et exécutées une à une par le processeur."},
+    {"front": "Rôle du compteur ordinal ?", "back": "Registre qui contient l'adresse de la prochaine instruction à exécuter."},
+    {"front": "Que mesure la fréquence d'horloge du processeur ?", "back": "Le nombre de cycles par seconde (en Hz, GHz = milliards/s) : plus elle est haute, plus le CPU exécute d'opérations."},
+    {"front": "Quelles permissions Unix existent sur un fichier ?", "back": "Lecture (r), écriture (w), exécution (x), pour le propriétaire, le groupe et les autres ; modifiées avec <code>chmod</code>."}
+  ],
+  "vraifaux": [
+    {"q": "Un programme et un processus sont la même chose.", "v": false, "why": "Le programme est un fichier sur le disque ; le processus est ce programme en cours d'exécution. Un programme peut donner plusieurs processus."},
+    {"q": "Dans le modèle de von Neumann, les instructions et les données sont stockées dans la même mémoire.", "v": true, "why": "C'est l'idée du programme stocké : instructions et données cohabitent dans la mémoire, codées en binaire."},
+    {"q": "Un processus à l'état \"bloqué\" attend que le processeur se libère.", "v": false, "why": "Le bloqué attend un événement extérieur (une E/S). C'est le processus PRÊT qui attend le processeur."},
+    {"q": "Le système d'exploitation sert d'intermédiaire entre le matériel et les logiciels.", "v": true, "why": "C'est son rôle central : offrir une interface et gérer/partager les ressources matérielles entre les programmes."},
+    {"q": "En temps partagé, l'OS exécute réellement plusieurs processus exactement en même temps sur un seul cœur.", "v": false, "why": "Sur un seul cœur, l'OS alterne très vite entre les processus : c'est une illusion de simultanéité, pas une exécution réellement parallèle."},
+    {"q": "Un chemin commençant par <code>/</code> est un chemin absolu.", "v": true, "why": "Le <code>/</code> initial désigne la racine du système de fichiers : le chemin est donc absolu, indépendant du répertoire courant."},
+    {"q": "Un interblocage peut se résoudre tout seul si on attend assez longtemps.", "v": false, "why": "Par définition, les processus s'attendent indéfiniment et aucun ne libère sa ressource : l'attente ne débloque rien, il faut une intervention."},
+    {"q": "L'UAL et l'unité de commande font partie du processeur (CPU).", "v": true, "why": "Le processeur regroupe l'unité de commande (lecture/décodage) et l'UAL (calculs)."},
+    {"q": "La commande <code>cd ..</code> remonte au répertoire parent.", "v": true, "why": "<code>..</code> désigne le répertoire parent ; <code>cd ..</code> permet donc de remonter d'un niveau dans l'arborescence."},
+    {"q": "La commande <code>cp</code> sert à supprimer un fichier.", "v": false, "why": "<code>cp</code> copie un fichier (copy). C'est <code>rm</code> (remove) qui supprime."}
+  ],
+  "qmethode": [
+    {
+      "q": "On te demande de décrire ce qui se passe quand un programme \"attend une saisie clavier\". Quel concept mobiliser ?",
+      "opts": ["Le passage du processus à l'état bloqué (attente d'une E/S)", "Un interblocage entre deux processus", "Une erreur de chemin absolu", "Le rôle de l'UAL"],
+      "ok": 0,
+      "why": "Attendre une E/S (clavier) fait passer le processus de l'état élu à l'état bloqué ; il redeviendra prêt à la saisie."
+    },
+    {
+      "q": "Deux processus se partagent deux ressources et plus rien n'avance. Quelle notion appliquer ?",
+      "opts": ["Le temps partagé", "L'interblocage (deadlock) : chercher un cycle d'attente mutuelle", "Le programme stocké", "La fréquence d'horloge"],
+      "ok": 1,
+      "why": "Blocage total avec attentes croisées de ressources = interblocage. On vérifie le cycle : A attend B, B attend A."
+    },
+    {
+      "q": "Tu dois te rendre dans un dossier dont tu connais le chemin depuis la racine. Quelle approche ?",
+      "opts": ["Utiliser un chemin relatif partant du dossier courant", "Utiliser un chemin absolu commençant par <code>/</code>", "Utiliser <code>rm</code> pour y accéder", "Modifier les permissions avec <code>chmod</code>"],
+      "ok": 1,
+      "why": "Connaître le chemin depuis la racine = chemin absolu (commence par <code>/</code>) ; il fonctionne quel que soit le répertoire courant."
+    },
+    {
+      "q": "L'énoncé parle d'un \"fichier exécutable enregistré sur le disque\". Comment le qualifier ?",
+      "opts": ["C'est un processus", "C'est un programme", "C'est un registre", "C'est un bus"],
+      "ok": 1,
+      "why": "Au repos sur le disque, c'est un programme. Il ne deviendra un processus qu'une fois lancé en mémoire."
+    },
+    {
+      "q": "On te demande quel élément du processeur effectue une comparaison entre deux nombres. Que réponds-tu ?",
+      "opts": ["L'unité de commande", "L'UAL", "La mémoire vive", "Le système de fichiers"],
+      "ok": 1,
+      "why": "Les opérations arithmétiques ET logiques (dont les comparaisons) sont réalisées par l'UAL."
+    },
+    {
+      "q": "Tu veux vérifier les droits de lecture/écriture d'un fichier avant de le modifier. Quelle commande utiliser ?",
+      "opts": ["<code>ls -l</code> pour afficher les permissions", "<code>pwd</code> pour afficher le répertoire", "<code>mkdir</code> pour créer un dossier", "<code>cat</code> pour vider le fichier"],
+      "ok": 0,
+      "why": "<code>ls -l</code> affiche les permissions (rwx) de chaque fichier ; on les change ensuite avec <code>chmod</code> si besoin."
+    },
+    {
+      "q": "Sur un ordinateur à un seul cœur, plusieurs applications semblent tourner en même temps. Comment l'expliquer ?",
+      "opts": ["Par le temps partagé : l'ordonnanceur alterne rapidement les processus", "Par un interblocage", "Par le modèle de von Neumann", "Par un chemin relatif"],
+      "ok": 0,
+      "why": "Le temps partagé donne l'illusion du parallélisme : l'ordonnanceur bascule très vite d'un processus à l'autre."
+    }
+  ]
+}

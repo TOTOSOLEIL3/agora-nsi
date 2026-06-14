@@ -1,0 +1,131 @@
+{
+  "id": "tris",
+  "tag": "Algorithmique",
+  "title": "Algorithmes de tri",
+  "intro": "Trier, c'est ranger les éléments d'un tableau dans l'ordre (croissant le plus souvent). C'est un classique du programme de Terminale NSI car il permet de tout réviser d'un coup : boucles, récursivité, invariant de boucle, terminaison et surtout l'analyse de complexité. On distingue les tris quadratiques en $O(n^2)$ (sélection, insertion), simples mais lents, et les tris efficaces en $O(n\\log n)$ (fusion, rapide) qui reposent sur le paradigme « diviser pour régner ».",
+  "objectifs": [
+    "Écrire et expliquer le tri par sélection et le tri par insertion, et reconnaître leur complexité $O(n^2)$.",
+    "Comprendre le paradigme « diviser pour régner » et l'appliquer au tri fusion en $O(n\\log n)$.",
+    "Décrire le tri rapide (pivot, partition) et savoir que sa complexité est $O(n\\log n)$ en moyenne mais $O(n^2)$ au pire.",
+    "Énoncer un invariant de boucle et justifier la terminaison d'un algorithme de tri.",
+    "Comparer les complexités au meilleur, en moyenne et au pire cas selon le tri.",
+    "Définir un tri stable et savoir lesquels le sont."
+  ],
+  "cours": [
+    {
+      "t": "Tri par sélection",
+      "d": "Principe : à chaque étape, on cherche le minimum de la partie non triée et on l'échange avec le premier élément de cette partie. Invariant de boucle : après l'étape i, les i premières cases contiennent les i plus petits éléments, déjà triés. Le nombre de comparaisons est toujours le même : $\\frac{n(n-1)}{2}$, donc la complexité est $O(n^2)$ dans tous les cas (meilleur, moyen, pire).<pre><code>def tri_selection(t):\n    n = len(t)\n    for i in range(n):\n        i_min = i\n        for j in range(i + 1, n):\n            if t[j] &lt; t[i_min]:\n                i_min = j\n        t[i], t[i_min] = t[i_min], t[i]\n    return t</code></pre>"
+    },
+    {
+      "t": "Tri par insertion",
+      "d": "Principe : on insère chaque élément à sa place dans la partie déjà triée à sa gauche, comme on trie des cartes à jouer. Invariant : à la fin de l'étape i, le sous-tableau t[0..i] est trié. Au meilleur cas (tableau déjà trié) il est en $O(n)$ ; au pire cas (tableau trié à l'envers) il est en $O(n^2)$.<pre><code>def tri_insertion(t):\n    for i in range(1, len(t)):\n        cle = t[i]\n        j = i - 1\n        while j &gt;= 0 and t[j] &gt; cle:\n            t[j + 1] = t[j]\n            j = j - 1\n        t[j + 1] = cle\n    return t</code></pre>"
+    },
+    {
+      "t": "Tri fusion (diviser pour régner)",
+      "d": "Paradigme « diviser pour régner » : on coupe le tableau en deux moitiés, on trie récursivement chacune, puis on fusionne les deux moitiés triées. La fusion de deux listes triées coûte $O(n)$, et la profondeur de récursion est $\\log_2 n$, d'où une complexité $O(n\\log n)$ dans tous les cas. Inconvénient : il a besoin d'un tableau auxiliaire (pas un tri « en place »).<pre><code>def fusion(g, d):\n    res = []\n    i = j = 0\n    while i &lt; len(g) and j &lt; len(d):\n        if g[i] &lt;= d[j]:\n            res.append(g[i]); i += 1\n        else:\n            res.append(d[j]); j += 1\n    return res + g[i:] + d[j:]\n\ndef tri_fusion(t):\n    if len(t) &lt;= 1:\n        return t\n    m = len(t) // 2\n    return fusion(tri_fusion(t[:m]), tri_fusion(t[m:]))</code></pre>"
+    },
+    {
+      "t": "Tri rapide (quicksort)",
+      "d": "Principe : on choisit un pivot, on partitionne le tableau en deux parties (les éléments plus petits que le pivot, les éléments plus grands), puis on trie récursivement chaque partie. En moyenne la partition est équilibrée et la complexité est $O(n\\log n)$. Mais si le pivot est toujours mal choisi (par exemple sur un tableau déjà trié avec un pivot en bout), les partitions sont déséquilibrées et la complexité dégénère en $O(n^2)$.<pre><code>def tri_rapide(t):\n    if len(t) &lt;= 1:\n        return t\n    pivot = t[0]\n    petits = [x for x in t[1:] if x &lt;= pivot]\n    grands = [x for x in t[1:] if x &gt; pivot]\n    return tri_rapide(petits) + [pivot] + tri_rapide(grands)</code></pre>"
+    },
+    {
+      "t": "Tri stable et comparaison",
+      "d": "Un tri est dit <strong>stable</strong> s'il conserve l'ordre relatif initial de deux éléments égaux. Le tri par insertion et le tri fusion sont stables ; le tri par sélection et le tri rapide (dans leurs versions usuelles) ne le sont pas. La stabilité est utile quand on trie selon plusieurs critères successifs. Bilan : sélection et insertion sont simples mais lents ($O(n^2)$) ; fusion et rapide sont efficaces ($O(n\\log n)$), le rapide étant souvent le plus rapide en pratique malgré son pire cas en $O(n^2)$."
+    }
+  ],
+  "formulaireTitre": "Complexités à connaître",
+  "formulaire": [
+    ["Tri par sélection (tous cas)", "$O(n^2)$"],
+    ["Tri par insertion (meilleur cas)", "$O(n)$"],
+    ["Tri par insertion (pire cas)", "$O(n^2)$"],
+    ["Tri fusion (tous cas)", "$O(n\\log n)$"],
+    ["Tri rapide (en moyenne)", "$O(n\\log n)$"],
+    ["Tri rapide (pire cas)", "$O(n^2)$"],
+    ["Nb de comparaisons (sélection)", "$\\frac{n(n-1)}{2}$"],
+    ["Coût d'une fusion de 2 listes triées", "$O(n)$"]
+  ],
+  "methodes": [
+    {
+      "t": "Prouver la terminaison d'une boucle de tri",
+      "etapes": [
+        "Identifier un variant de boucle : une quantité entière positive qui décroît strictement à chaque tour.",
+        "Pour le tri par insertion, la boucle while utilise j qui décroît strictement et est minoré par -1 : la boucle se termine.",
+        "Pour les boucles for, le nombre de tours est borné par n, donc la terminaison est immédiate.",
+        "Conclure : le variant atteint sa borne, donc l'algorithme s'arrête."
+      ]
+    },
+    {
+      "t": "Énoncer un invariant de boucle",
+      "etapes": [
+        "Trouver une propriété vraie avant la boucle (initialisation).",
+        "Montrer que si elle est vraie au début d'un tour, elle reste vraie à la fin (conservation).",
+        "Pour le tri par sélection : « après l'étape i, t[0..i] contient les i+1 plus petits éléments triés ».",
+        "En sortie de boucle, l'invariant donne le résultat : le tableau entier est trié."
+      ]
+    },
+    {
+      "t": "Choisir le bon tri",
+      "etapes": [
+        "Petit tableau ou presque déjà trié → tri par insertion ($O(n)$ au meilleur cas).",
+        "Besoin d'une garantie $O(n\\log n)$ dans tous les cas → tri fusion.",
+        "Besoin de rapidité en pratique et en place → tri rapide (attention au pire cas $O(n^2)$).",
+        "Besoin de conserver l'ordre des éléments égaux → tri stable (insertion ou fusion)."
+      ]
+    }
+  ],
+  "annales": [
+    {"y": 2024, "s": "Tri par insertion : compléter le code, donner l'invariant et la complexité au pire cas.", "loc": "Métropole"},
+    {"y": 2023, "s": "Tri fusion : implémenter la fonction de fusion et justifier la complexité en $O(n\\log n)$.", "loc": "Métropole"},
+    {"y": 2022, "s": "Comparaison des complexités tri par sélection / tri fusion sur des tableaux de grande taille.", "loc": "Centres étrangers"}
+  ],
+  "piege": "Le piège classique : croire que le tri rapide est toujours en $O(n\\log n)$. C'est faux : son pire cas (pivot toujours mal choisi, par exemple sur un tableau déjà trié) est en $O(n^2)$. Autre confusion fréquente : mélanger les familles. Sélection et insertion sont en $O(n^2)$ ; fusion et rapide (en moyenne) sont en $O(n\\log n)$. Enfin, n'oubliez jamais de justifier la terminaison (variant) et l'invariant si l'énoncé le demande.",
+  "qcm": [
+    {"q": "Quelle est la complexité du tri par sélection dans le pire des cas ?", "opts": ["$O(n)$", "$O(n\\log n)$", "$O(n^2)$", "$O(\\log n)$"], "ok": 2, "why": "Le tri par sélection effectue toujours $\\frac{n(n-1)}{2}$ comparaisons, soit $O(n^2)$ dans tous les cas."},
+    {"q": "Quel tri repose sur le paradigme « diviser pour régner » avec une étape de fusion ?", "opts": ["Le tri par insertion", "Le tri fusion", "Le tri par sélection", "Le tri à bulles"], "ok": 1, "why": "Le tri fusion divise le tableau en deux, trie chaque moitié récursivement puis fusionne les résultats triés."},
+    {"q": "Quelle est la complexité du tri par insertion sur un tableau déjà trié (meilleur cas) ?", "opts": ["$O(n)$", "$O(n^2)$", "$O(n\\log n)$", "$O(1)$"], "ok": 0, "why": "Si le tableau est déjà trié, la boucle interne ne fait aucun décalage : une seule comparaison par élément, donc $O(n)$."},
+    {"q": "Quelle est la complexité moyenne du tri rapide ?", "opts": ["$O(n^2)$", "$O(n)$", "$O(\\log n)$", "$O(n\\log n)$"], "ok": 3, "why": "En moyenne les partitions sont équilibrées, ce qui donne une complexité de $O(n\\log n)$."},
+    {"q": "Dans quel cas le tri rapide a-t-il une complexité en $O(n^2)$ ?", "opts": ["Quand le tableau est vide", "Quand le pivot est systématiquement mal choisi (partitions déséquilibrées)", "Quand le tableau contient des doublons", "Jamais, il est toujours en $O(n\\log n)$"], "ok": 1, "why": "Si chaque partition isole un seul élément, on a n niveaux de récursion à coût $O(n)$, soit $O(n^2)$."},
+    {"q": "Qu'appelle-t-on un tri stable ?", "opts": ["Un tri qui ne plante jamais", "Un tri qui conserve l'ordre relatif des éléments égaux", "Un tri en place sans mémoire supplémentaire", "Un tri toujours en $O(n\\log n)$"], "ok": 1, "why": "Un tri est stable s'il préserve l'ordre d'apparition initial de deux éléments de même valeur."},
+    {"q": "Lequel de ces tris est stable ?", "opts": ["Le tri par sélection", "Le tri rapide usuel", "Le tri par insertion", "Aucun des tris classiques"], "ok": 2, "why": "Le tri par insertion (et le tri fusion) sont stables ; sélection et rapide usuel ne le sont pas."},
+    {"q": "Quel est le coût de la fusion de deux listes déjà triées de longueurs totales n ?", "opts": ["$O(n)$", "$O(n^2)$", "$O(\\log n)$", "$O(n\\log n)$"], "ok": 0, "why": "On parcourt chaque liste une seule fois, en comparant les têtes : le coût est linéaire, $O(n)$."},
+    {"q": "Quelle structure de raisonnement prouve qu'une boucle de tri donne le bon résultat ?", "opts": ["La récurrence forte", "L'invariant de boucle", "La dichotomie", "Le variant de boucle"], "ok": 1, "why": "L'invariant de boucle est la propriété conservée à chaque tour qui, en sortie, garantit la correction."},
+    {"q": "Qu'est-ce qu'un variant de boucle sert à prouver ?", "opts": ["La correction du résultat", "La complexité exacte", "La terminaison de la boucle", "La stabilité du tri"], "ok": 2, "why": "Le variant est une quantité entière positive qui décroît strictement : il garantit que la boucle s'arrête."},
+    {"q": "Parmi ces tris, lequel garantit $O(n\\log n)$ même dans le pire cas ?", "opts": ["Le tri rapide", "Le tri par insertion", "Le tri fusion", "Le tri par sélection"], "ok": 2, "why": "Le tri fusion est en $O(n\\log n)$ dans tous les cas, contrairement au tri rapide dont le pire cas est $O(n^2)$."},
+    {"q": "Quelle est la profondeur de récursion du tri fusion sur un tableau de taille n ?", "opts": ["$n$", "$\\log_2 n$", "$n^2$", "$n\\log n$"], "ok": 1, "why": "On divise par deux à chaque appel : la profondeur de l'arbre de récursion est de l'ordre de $\\log_2 n$."}
+  ],
+  "flash": [
+    {"front": "Complexité du tri par sélection ?", "back": "$O(n^2)$ dans tous les cas (toujours $\\frac{n(n-1)}{2}$ comparaisons)."},
+    {"front": "Complexité du tri par insertion au meilleur cas ?", "back": "$O(n)$ (tableau déjà trié, aucun décalage)."},
+    {"front": "Complexité du tri par insertion au pire cas ?", "back": "$O(n^2)$ (tableau trié à l'envers)."},
+    {"front": "Complexité du tri fusion ?", "back": "$O(n\\log n)$ dans tous les cas."},
+    {"front": "Complexité du tri rapide en moyenne / au pire ?", "back": "$O(n\\log n)$ en moyenne, $O(n^2)$ au pire."},
+    {"front": "Principe du tri par sélection ?", "back": "Chercher le minimum de la partie non triée et l'échanger avec son premier élément."},
+    {"front": "Principe du tri par insertion ?", "back": "Insérer chaque élément à sa place dans la partie déjà triée à sa gauche."},
+    {"front": "Que signifie « diviser pour régner » ?", "back": "Découper le problème en sous-problèmes, les résoudre récursivement, puis combiner les solutions."},
+    {"front": "Qu'est-ce qu'un tri stable ?", "back": "Un tri qui conserve l'ordre relatif initial des éléments de valeurs égales."},
+    {"front": "Quels tris classiques sont stables ?", "back": "Le tri par insertion et le tri fusion."},
+    {"front": "À quoi sert un invariant de boucle ?", "back": "À prouver la correction : c'est une propriété conservée à chaque tour."},
+    {"front": "À quoi sert un variant de boucle ?", "back": "À prouver la terminaison : entier positif qui décroît strictement à chaque tour."}
+  ],
+  "vraifaux": [
+    {"q": "Le tri par sélection a la même complexité dans tous les cas.", "v": true, "why": "Il effectue toujours $\\frac{n(n-1)}{2}$ comparaisons, soit $O(n^2)$ quel que soit le tableau."},
+    {"q": "Le tri rapide est toujours en $O(n\\log n)$.", "v": false, "why": "Son pire cas (partitions déséquilibrées) est en $O(n^2)$ ; il n'est en $O(n\\log n)$ qu'en moyenne."},
+    {"q": "Le tri fusion utilise le paradigme « diviser pour régner ».", "v": true, "why": "Il divise le tableau en deux, trie récursivement chaque moitié puis fusionne."},
+    {"q": "Le tri par insertion est en $O(n)$ sur un tableau déjà trié.", "v": true, "why": "Aucun décalage n'est nécessaire : une comparaison par élément, soit un coût linéaire."},
+    {"q": "Le tri fusion trie en place sans mémoire supplémentaire.", "v": false, "why": "Le tri fusion nécessite un tableau auxiliaire pour la fusion : il n'est pas en place."},
+    {"q": "Un invariant de boucle sert à prouver la terminaison d'un algorithme.", "v": false, "why": "L'invariant prouve la correction ; c'est le variant qui prouve la terminaison."},
+    {"q": "Le tri par insertion et le tri fusion sont des tris stables.", "v": true, "why": "Tous deux conservent l'ordre relatif initial des éléments égaux."},
+    {"q": "La fusion de deux listes triées se fait en temps linéaire.", "v": true, "why": "On parcourt chaque liste une seule fois en comparant les têtes : coût $O(n)$."},
+    {"q": "Le tri par sélection est plus rapide asymptotiquement que le tri fusion.", "v": false, "why": "$O(n^2)$ croît bien plus vite que $O(n\\log n)$ : le tri fusion est plus efficace pour les grands tableaux."},
+    {"q": "Le tri rapide choisit un pivot et partitionne le tableau autour de lui.", "v": true, "why": "C'est exactement son principe : pivot, puis séparation en éléments plus petits et plus grands."}
+  ],
+  "qmethode": [
+    {"q": "On doit trier un tableau presque déjà trié de petite taille. Quel tri privilégier ?", "opts": ["Le tri par insertion", "Le tri par sélection", "Le tri fusion", "Le tri rapide"], "ok": 0, "why": "Sur un tableau presque trié, le tri par insertion approche $O(n)$ et reste très simple."},
+    {"q": "On veut une garantie de complexité $O(n\\log n)$ même dans le pire des cas. Quel tri choisir ?", "opts": ["Le tri rapide", "Le tri fusion", "Le tri par insertion", "Le tri par sélection"], "ok": 1, "why": "Seul le tri fusion garantit $O(n\\log n)$ dans tous les cas ; le tri rapide dégénère en $O(n^2)$ au pire."},
+    {"q": "On trie une liste d'élèves par note, puis on veut conserver l'ordre alphabétique pour les ex æquo. Quelle propriété faut-il ?", "opts": ["La récursivité", "Le tri en place", "La stabilité du tri", "La complexité $O(n)$"], "ok": 2, "why": "Un tri stable préserve l'ordre initial (alphabétique) des éléments de même note."},
+    {"q": "On veut prouver qu'une boucle while d'un tri se termine. Quel outil utiliser ?", "opts": ["Un invariant de boucle", "Un variant de boucle", "Une preuve par récurrence sur n", "Un test unitaire"], "ok": 1, "why": "Le variant (quantité entière positive strictement décroissante) prouve la terminaison."},
+    {"q": "On veut prouver qu'un tri renvoie bien un tableau trié. Quel outil utiliser ?", "opts": ["Un invariant de boucle", "Un variant de boucle", "Un chronomètre", "Le pire cas"], "ok": 0, "why": "L'invariant de boucle, conservé à chaque tour, garantit en sortie que le tableau est trié (correction)."},
+    {"q": "On observe qu'un tri rapide devient très lent sur des données déjà triées. Quelle est l'explication ?", "opts": ["Le tableau est trop petit", "Le pivot crée des partitions déséquilibrées, d'où $O(n^2)$", "Le tri rapide n'est pas stable", "Le tri rapide n'est pas récursif"], "ok": 1, "why": "Avec un pivot en bout sur un tableau trié, une partition est vide : on tombe sur le pire cas $O(n^2)$."},
+    {"q": "On doit trier un très grand tableau et la rapidité pratique prime, en place. Quel tri est souvent retenu ?", "opts": ["Le tri par sélection", "Le tri par insertion", "Le tri rapide", "Le tri à bulles"], "ok": 2, "why": "Le tri rapide est en moyenne le plus rapide en pratique et se fait en place (contrairement au tri fusion)."}
+  ]
+}

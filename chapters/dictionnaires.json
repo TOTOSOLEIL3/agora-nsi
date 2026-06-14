@@ -1,0 +1,241 @@
+{
+  "id": "dictionnaires",
+  "tag": "Structures de données",
+  "title": "Dictionnaires et hachage",
+  "intro": "Le dictionnaire (ou tableau associatif) associe à chaque <b>clé</b> une <b>valeur</b>. Contrairement au tableau indexé par des entiers $0, 1, 2, \\ldots$, on accède à une donnée par sa clé. Grâce aux <b>tables de hachage</b>, l'accès, l'insertion et la suppression se font en moyenne en $O(1)$, ce qui en fait l'une des structures les plus utilisées en informatique (index, cache, comptage, configuration...).",
+  "objectifs": [
+    "Comprendre la notion de structure associative clé &rarr; valeur.",
+    "Manipuler un dictionnaire Python : création, accès, insertion, test d'appartenance, parcours.",
+    "Connaître les contraintes sur les clés (uniques et immuables).",
+    "Expliquer le principe d'une fonction de hachage et d'une table de hachage.",
+    "Comprendre ce qu'est une collision et savoir qu'elle doit être gérée.",
+    "Connaître la complexité moyenne $O(1)$ des opérations et ses limites."
+  ],
+  "cours": [
+    {
+      "t": "Dictionnaire : une structure clé &rarr; valeur",
+      "d": "Un <b>dictionnaire</b> est une collection de couples (clé, valeur). On retrouve une valeur à partir de sa clé, et non à partir d'une position. En Python on l'écrit entre accolades :<pre><code>d = {\"Alice\": 17, \"Bob\": 18}\nd[\"Alice\"]   # renvoie 17\nd = {}        # dictionnaire vide</code></pre>Chaque clé n'apparaît qu'une seule fois. C'est une structure <b>mutable</b> : on peut la modifier après création."
+    },
+    {
+      "t": "Opérations de base",
+      "d": "Insertion ou modification : <code>d[cle] = valeur</code> (crée la clé si absente, écrase sinon). Test d'appartenance d'une <b>clé</b> : <code>cle in d</code> (renvoie un booléen). Suppression : <code>del d[cle]</code>. Nombre de couples : <code>len(d)</code>. Accès à une clé absente avec <code>d[cle]</code> lève une <code>KeyError</code> ; pour éviter cela on utilise <code>d.get(cle, defaut)</code> qui renvoie une valeur par défaut."
+    },
+    {
+      "t": "Parcourir un dictionnaire",
+      "d": "Par défaut, parcourir un dictionnaire parcourt ses <b>clés</b> :<pre><code>for cle in d:\n    print(cle, d[cle])</code></pre>Trois méthodes pratiques : <code>d.keys()</code> donne les clés, <code>d.values()</code> les valeurs, et <code>d.items()</code> les couples (clé, valeur) :<pre><code>for cle, val in d.items():\n    print(cle, \"-&gt;\", val)</code></pre>"
+    },
+    {
+      "t": "Contraintes sur les clés : uniques et immuables",
+      "d": "Une clé doit être <b>unique</b> (réaffecter une clé existante écrase l'ancienne valeur) et <b>immuable</b> (hachable). On peut donc utiliser <code>str</code>, <code>int</code>, <code>float</code>, <code>bool</code> ou <code>tuple</code> (de valeurs immuables) comme clé, mais <b>pas une liste</b> ni un dictionnaire : <code>d[[1,2]] = 3</code> lève <code>TypeError: unhashable type: 'list'</code>. Les <b>valeurs</b>, elles, peuvent être de n'importe quel type."
+    },
+    {
+      "t": "Fonction de hachage et table de hachage",
+      "d": "Sous le capot, un dictionnaire est implémenté par une <b>table de hachage</b>. Une <b>fonction de hachage</b> transforme une clé en un entier, qui sert d'<b>indice</b> dans un tableau interne. Comme on calcule directement la position, l'accès est en moyenne en $O(1)$ : pas besoin de parcourir toute la structure. Quand deux clés différentes donnent le même indice, on parle de <b>collision</b> ; la table doit alors les gérer (par exemple en chaînant les couples au même indice). Avec une bonne fonction de hachage, les collisions restent rares et la complexité reste $O(1)$ en moyenne."
+    }
+  ],
+  "formulaireTitre": "Opérations sur un dictionnaire Python",
+  "formulaire": [
+    ["Créer un dictionnaire vide", "<code>d = {}</code>"],
+    ["Créer avec des couples", "<code>d = {\"a\": 1, \"b\": 2}</code>"],
+    ["Lire / insérer / modifier", "<code>d[cle] = valeur</code>"],
+    ["Accès à une valeur", "<code>d[cle]</code> (KeyError si absente)"],
+    ["Accès sécurisé", "<code>d.get(cle, defaut)</code>"],
+    ["Tester une clé", "<code>cle in d</code>"],
+    ["Supprimer une clé", "<code>del d[cle]</code>"],
+    ["Nombre de couples", "<code>len(d)</code>"],
+    ["Parcourir clés / valeurs / couples", "<code>d.keys()</code>, <code>d.values()</code>, <code>d.items()</code>"],
+    ["Complexité moyenne accès/insertion", "$O(1)$"]
+  ],
+  "methodes": [
+    {
+      "t": "Compter les occurrences d'éléments",
+      "etapes": [
+        "Créer un dictionnaire vide : <code>compteur = {}</code>.",
+        "Parcourir chaque élément de la collection.",
+        "Si l'élément n'est pas encore une clé, l'initialiser à 0 (ou utiliser <code>compteur.get(e, 0)</code>).",
+        "Incrémenter : <code>compteur[e] = compteur.get(e, 0) + 1</code>.",
+        "À la fin, <code>compteur</code> associe chaque élément à son nombre d'apparitions."
+      ]
+    },
+    {
+      "t": "Choisir entre liste et dictionnaire",
+      "etapes": [
+        "Si on accède aux données par une position / un rang &rarr; liste (tableau).",
+        "Si on accède aux données par un identifiant (nom, code, clé) &rarr; dictionnaire.",
+        "Pour tester rapidement la présence d'un élément parmi beaucoup : dictionnaire (ou ensemble), test en $O(1)$ contre $O(n)$ pour une liste.",
+        "Vérifier que les clés envisagées sont immuables (sinon le dictionnaire est impossible)."
+      ]
+    },
+    {
+      "t": "Parcourir clés et valeurs ensemble",
+      "etapes": [
+        "Utiliser <code>d.items()</code> qui renvoie les couples (clé, valeur).",
+        "Décomposer dans la boucle : <code>for cle, val in d.items():</code>.",
+        "Utiliser <code>cle</code> et <code>val</code> directement dans le corps de la boucle.",
+        "Ne pas supposer d'ordre particulier autre que l'ordre d'insertion."
+      ]
+    }
+  ],
+  "annales": [
+    {
+      "y": 2024,
+      "s": "Exercice sur le traitement de données en table (CSV) : enregistrements représentés par des dictionnaires, parcours et filtrage selon des clés.",
+      "loc": "Métropole"
+    },
+    {
+      "y": 2023,
+      "s": "Comptage d'occurrences à l'aide d'un dictionnaire et complétion d'une fonction Python parcourant une collection.",
+      "loc": "Métropole"
+    },
+    {
+      "y": 2022,
+      "s": "Manipulation de dictionnaires : accès par clé, test d'appartenance et construction d'un dictionnaire à partir de données.",
+      "loc": "Centres étrangers"
+    }
+  ],
+  "piege": "Trois pièges classiques : (1) utiliser une <b>clé mutable</b> comme une liste lève <code>TypeError: unhashable type</code> &mdash; on utilise un tuple à la place ; (2) réaffecter une clé existante <b>écrase</b> silencieusement l'ancienne valeur, car une clé est unique ; (3) <code>cle in d</code> teste la présence d'une <b>clé</b>, pas d'une valeur. Enfin, un dictionnaire n'est <b>pas trié</b> : il conserve l'ordre d'insertion mais ne classe pas les clés, et l'accès $O(1)$ est une moyenne (les collisions peuvent ponctuellement le dégrader).",
+  "qcm": [
+    {
+      "q": "Comment crée-t-on un dictionnaire vide en Python ?",
+      "opts": ["<code>d = []</code>", "<code>d = {}</code>", "<code>d = ()</code>", "<code>d = dict[]</code>"],
+      "ok": 1,
+      "why": "<code>{}</code> crée un dictionnaire vide. <code>[]</code> crée une liste et <code>()</code> un tuple vide."
+    },
+    {
+      "q": "Quelle instruction associe la valeur 17 à la clé \"Alice\" ?",
+      "opts": ["<code>d[\"Alice\"] == 17</code>", "<code>d.add(\"Alice\", 17)</code>", "<code>d[\"Alice\"] = 17</code>", "<code>d(\"Alice\") = 17</code>"],
+      "ok": 2,
+      "why": "On affecte avec <code>d[cle] = valeur</code>. <code>==</code> est une comparaison, et <code>.add</code> n'existe pas pour les dictionnaires."
+    },
+    {
+      "q": "Que teste l'expression <code>\"Bob\" in d</code> ?",
+      "opts": ["Si \"Bob\" est une valeur de d", "Si \"Bob\" est une clé de d", "Si d contient au moins 1 élément", "Si \"Bob\" est un tuple"],
+      "ok": 1,
+      "why": "<code>in</code> sur un dictionnaire teste la présence d'une <b>clé</b>, pas d'une valeur."
+    },
+    {
+      "q": "Quelle est la complexité moyenne de l'accès à une valeur par sa clé ?",
+      "opts": ["$O(1)$", "$O(\\log n)$", "$O(n)$", "$O(n^2)$"],
+      "ok": 0,
+      "why": "Grâce au hachage, l'accès se fait en moyenne en temps constant $O(1)$."
+    },
+    {
+      "q": "Lequel de ces objets NE peut PAS servir de clé de dictionnaire ?",
+      "opts": ["Un entier", "Une chaîne de caractères", "Un tuple d'entiers", "Une liste"],
+      "ok": 3,
+      "why": "Une liste est mutable donc non hachable : elle ne peut pas être une clé. Les autres sont immuables."
+    },
+    {
+      "q": "Que renvoie <code>d.items()</code> ?",
+      "opts": ["Les clés seulement", "Les valeurs seulement", "Les couples (clé, valeur)", "Le nombre d'éléments"],
+      "ok": 2,
+      "why": "<code>.items()</code> donne les couples (clé, valeur), idéal pour parcourir les deux ensemble."
+    },
+    {
+      "q": "Que se passe-t-il si on exécute <code>d[\"x\"] = 1</code> puis <code>d[\"x\"] = 5</code> ?",
+      "opts": ["d contient deux clés \"x\"", "La valeur de \"x\" est 5 (écrasée)", "Une erreur est levée", "La valeur de \"x\" est 1"],
+      "ok": 1,
+      "why": "Une clé est unique : la seconde affectation écrase la valeur. <code>d[\"x\"]</code> vaut 5."
+    },
+    {
+      "q": "À quoi sert une fonction de hachage dans une table de hachage ?",
+      "opts": ["À trier les clés par ordre croissant", "À transformer une clé en indice du tableau interne", "À compter les éléments", "À supprimer les doublons de valeurs"],
+      "ok": 1,
+      "why": "La fonction de hachage transforme la clé en un entier servant d'indice, ce qui permet l'accès direct en $O(1)$."
+    },
+    {
+      "q": "Qu'appelle-t-on une collision dans une table de hachage ?",
+      "opts": ["Deux dictionnaires identiques", "Deux clés différentes donnant le même indice", "Une clé associée à deux valeurs", "Une clé mutable"],
+      "ok": 1,
+      "why": "Il y a collision quand deux clés distinctes sont hachées vers le même indice ; la table doit gérer ce cas."
+    },
+    {
+      "q": "Comment accéder à la valeur de \"score\" en évitant une erreur si la clé est absente ?",
+      "opts": ["<code>d[\"score\"]</code>", "<code>d.get(\"score\", 0)</code>", "<code>d in \"score\"</code>", "<code>get(d, \"score\")</code>"],
+      "ok": 1,
+      "why": "<code>d.get(cle, defaut)</code> renvoie la valeur par défaut si la clé est absente, sans lever <code>KeyError</code>."
+    },
+    {
+      "q": "Que fait <code>for k in d:</code> par défaut ?",
+      "opts": ["Parcourt les valeurs", "Parcourt les couples (clé, valeur)", "Parcourt les clés", "Lève une erreur"],
+      "ok": 2,
+      "why": "Itérer directement sur un dictionnaire parcourt ses clés."
+    },
+    {
+      "q": "Quelle structure est la mieux adaptée pour associer un numéro étudiant à son nom ?",
+      "opts": ["Une liste de noms", "Un dictionnaire numéro &rarr; nom", "Un entier", "Une chaîne de caractères"],
+      "ok": 1,
+      "why": "L'association d'un identifiant (numéro) à une donnée (nom) est exactement le rôle d'un dictionnaire."
+    }
+  ],
+  "flash": [
+    {"front": "Qu'est-ce qu'un dictionnaire ?", "back": "Une structure associative qui relie des <b>clés</b> à des <b>valeurs</b> ; on accède à une valeur par sa clé."},
+    {"front": "Créer un dictionnaire vide en Python ?", "back": "<code>d = {}</code>"},
+    {"front": "Ajouter ou modifier un couple ?", "back": "<code>d[cle] = valeur</code>"},
+    {"front": "Tester si une clé existe ?", "back": "<code>cle in d</code> (booléen)"},
+    {"front": "Parcourir les couples (clé, valeur) ?", "back": "<code>for cle, val in d.items():</code>"},
+    {"front": "Que renvoient .keys(), .values(), .items() ?", "back": "Respectivement les clés, les valeurs et les couples (clé, valeur)."},
+    {"front": "Quels types peuvent être des clés ?", "back": "Des types <b>immuables</b> : <code>int</code>, <code>str</code>, <code>float</code>, <code>bool</code>, <code>tuple</code> (pas de liste)."},
+    {"front": "Complexité moyenne d'accès/insertion ?", "back": "$O(1)$ grâce au hachage."},
+    {"front": "Qu'est-ce qu'une fonction de hachage ?", "back": "Une fonction qui transforme une clé en un indice d'un tableau interne."},
+    {"front": "Qu'est-ce qu'une collision ?", "back": "Deux clés différentes hachées vers le même indice ; la table de hachage doit la gérer."},
+    {"front": "Accès sécurisé à une clé peut-être absente ?", "back": "<code>d.get(cle, defaut)</code> renvoie <code>defaut</code> si absente."},
+    {"front": "Que se passe-t-il en réaffectant une clé existante ?", "back": "L'ancienne valeur est <b>écrasée</b> : une clé est unique."}
+  ],
+  "vraifaux": [
+    {"q": "On accède à la valeur d'un dictionnaire par sa clé, pas par une position.", "v": true, "why": "C'est la définition d'une structure associative."},
+    {"q": "Une liste peut servir de clé de dictionnaire.", "v": false, "why": "Une liste est mutable donc non hachable : <code>TypeError</code>. Il faut un type immuable (ex. tuple)."},
+    {"q": "Une même clé peut apparaître plusieurs fois dans un dictionnaire.", "v": false, "why": "Les clés sont uniques ; réaffecter une clé écrase sa valeur."},
+    {"q": "L'accès à une valeur par sa clé est en moyenne en $O(1)$.", "v": true, "why": "Le hachage permet un accès direct en temps constant en moyenne."},
+    {"q": "Une collision se produit quand deux clés différentes donnent le même indice.", "v": true, "why": "C'est la définition d'une collision dans une table de hachage."},
+    {"q": "Les valeurs d'un dictionnaire doivent obligatoirement être immuables.", "v": false, "why": "Seules les <b>clés</b> doivent être immuables ; les valeurs peuvent être de n'importe quel type."},
+    {"q": "Un dictionnaire trie automatiquement ses clés par ordre croissant.", "v": false, "why": "Un dictionnaire n'est pas trié ; il conserve l'ordre d'insertion mais ne classe pas les clés."},
+    {"q": "<code>cle in d</code> teste la présence d'une valeur dans d.", "v": false, "why": "Cet opérateur teste la présence d'une <b>clé</b>, pas d'une valeur."},
+    {"q": "<code>d.get(cle, 0)</code> évite une KeyError si la clé est absente.", "v": true, "why": "<code>.get</code> renvoie la valeur par défaut au lieu de lever une exception."},
+    {"q": "Un tuple d'entiers peut être utilisé comme clé.", "v": true, "why": "Un tuple de valeurs immuables est hachable, donc utilisable comme clé."}
+  ],
+  "qmethode": [
+    {
+      "q": "On veut compter combien de fois chaque mot apparaît dans un texte. Quelle structure choisir ?",
+      "opts": ["Un dictionnaire mot &rarr; nombre", "Une liste de mots", "Un entier", "Un tuple"],
+      "ok": 0,
+      "why": "Associer chaque mot à son compteur est l'usage typique d'un dictionnaire (clé = mot, valeur = nombre)."
+    },
+    {
+      "q": "On doit vérifier très souvent si un identifiant est présent parmi des millions d'identifiants. Quelle structure privilégier ?",
+      "opts": ["Une liste (test en $O(n)$)", "Un dictionnaire ou un ensemble (test en $O(1)$)", "Une chaîne", "Un tuple trié"],
+      "ok": 1,
+      "why": "Le test d'appartenance est en moyenne $O(1)$ avec un dictionnaire/ensemble contre $O(n)$ pour une liste."
+    },
+    {
+      "q": "On veut associer des coordonnées (x, y) à une couleur. Quel type pour la clé ?",
+      "opts": ["Une liste [x, y]", "Un tuple (x, y)", "Deux entiers séparés", "Une chaîne modifiable"],
+      "ok": 1,
+      "why": "Un tuple <code>(x, y)</code> est immuable donc hachable : il convient comme clé, contrairement à une liste."
+    },
+    {
+      "q": "On veut parcourir un dictionnaire en utilisant à la fois les clés et les valeurs. Quelle méthode ?",
+      "opts": ["<code>d.keys()</code>", "<code>d.values()</code>", "<code>d.items()</code>", "<code>len(d)</code>"],
+      "ok": 2,
+      "why": "<code>.items()</code> renvoie les couples (clé, valeur), parfait pour les utiliser ensemble."
+    },
+    {
+      "q": "On veut incrémenter un compteur sans planter si la clé n'existe pas encore. Quelle approche ?",
+      "opts": ["<code>c[e] = c[e] + 1</code>", "<code>c[e] = c.get(e, 0) + 1</code>", "<code>c[e] += e</code>", "<code>c.add(e)</code>"],
+      "ok": 1,
+      "why": "<code>c.get(e, 0)</code> renvoie 0 si la clé est absente, évitant la <code>KeyError</code> au premier passage."
+    },
+    {
+      "q": "On stocke une fiche élève {\"nom\": ..., \"age\": ...}. Comment représenter un ensemble de fiches ?",
+      "opts": ["Une liste de dictionnaires", "Un dictionnaire de dictionnaires uniquement", "Un seul entier", "Une chaîne géante"],
+      "ok": 0,
+      "why": "Une liste de dictionnaires (table d'enregistrements) est la représentation classique des données en table."
+    },
+    {
+      "q": "On constate qu'une donnée a disparu après <code>d[cle] = nouvelle</code>. Cause probable ?",
+      "opts": ["Le dictionnaire est trié", "La clé existait déjà : la valeur a été écrasée", "Les dictionnaires sont en lecture seule", "in ne marche pas"],
+      "ok": 1,
+      "why": "Comme les clés sont uniques, réaffecter une clé existante écrase l'ancienne valeur."
+    }
+  ]
+}

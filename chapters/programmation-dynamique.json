@@ -1,0 +1,228 @@
+{
+  "id": "programmation-dynamique",
+  "tag": "Algorithmique",
+  "title": "Programmation dynamique",
+  "intro": "La programmation dynamique est une méthode de conception d'algorithmes qui s'applique aux problèmes dont la solution se construit à partir de solutions de sous-problèmes qui <strong>se chevauchent</strong> (un même sous-problème revient plusieurs fois). L'idée clé : calculer chaque sous-problème <strong>une seule fois</strong> et mémoriser son résultat pour le réutiliser, au lieu de le recalculer. On gagne ainsi spectaculairement en temps, souvent en passant d'une complexité exponentielle à une complexité polynomiale.",
+  "objectifs": [
+    "Comprendre le principe : sous-problèmes qui se chevauchent + mémorisation des résultats.",
+    "Distinguer l'approche descendante (mémoïsation, top-down) de l'approche ascendante (itérative, bottom-up).",
+    "Savoir implémenter Fibonacci en mémoïsé et en itératif, et justifier le gain de complexité.",
+    "Appliquer la programmation dynamique au rendu de monnaie et au sac à dos.",
+    "Différencier programmation dynamique, diviser pour régner et algorithmes gloutons."
+  ],
+  "cours": [
+    {
+      "t": "Sous-problèmes qui se chevauchent",
+      "d": "Un problème se prête à la programmation dynamique quand on peut l'exprimer à partir de sous-problèmes plus petits, et que ces sous-problèmes <strong>réapparaissent</strong> plusieurs fois lors du calcul. Exemple : pour calculer $F(5)$ avec $F(n)=F(n-1)+F(n-2)$, on a besoin de $F(3)$ pour calculer $F(5)$ et $F(4)$ : il est recalculé deux fois. Plus $n$ grandit, plus le nombre de recalculs explose. La programmation dynamique supprime ces recalculs en stockant chaque valeur déjà obtenue."
+    },
+    {
+      "t": "Mémoïsation (top-down)",
+      "d": "On garde l'algorithme récursif naturel, mais on ajoute un <strong>cache</strong> (souvent un dictionnaire) : avant de calculer un sous-problème, on regarde s'il est déjà dans le cache ; si oui on renvoie la valeur stockée, sinon on la calcule puis on l'enregistre. C'est l'approche <em>descendante</em> : on part du gros problème et on descend vers les petits à la demande.<pre><code>cache = {}\ndef fib(n):\n    if n &lt; 2:\n        return n\n    if n in cache:\n        return cache[n]\n    cache[n] = fib(n-1) + fib(n-2)\n    return cache[n]</code></pre>"
+    },
+    {
+      "t": "Approche ascendante (bottom-up)",
+      "d": "On résout d'abord les plus petits sous-problèmes et on remonte vers le grand, en remplissant un <strong>tableau</strong>. Aucune récursion, donc pas de risque de dépassement de pile. Pour Fibonacci, il suffit même de garder les deux dernières valeurs.<pre><code>def fib(n):\n    if n &lt; 2:\n        return n\n    a, b = 0, 1\n    for _ in range(2, n+1):\n        a, b = b, a + b\n    return b</code></pre>Cette version est en temps $O(n)$ et en espace $O(1)$."
+    },
+    {
+      "t": "Gain de complexité",
+      "d": "Fibonacci récursif naïf recalcule sans cesse les mêmes valeurs : sa complexité en temps est $O(2^n)$ (exponentielle, inutilisable dès $n\\\\approx 40$). Avec la mémoïsation ou l'approche ascendante, chaque valeur $F(k)$ pour $k$ de $0$ à $n$ n'est calculée qu'une fois : la complexité tombe à $O(n)$. C'est l'essence de la programmation dynamique : transformer un coût exponentiel en coût polynomial."
+    },
+    {
+      "t": "PD vs diviser pour régner vs glouton",
+      "d": "<strong>Diviser pour régner</strong> (ex. tri fusion) découpe en sous-problèmes <em>indépendants</em> qui ne se chevauchent pas : aucun intérêt à mémoriser. <strong>Programmation dynamique</strong> s'applique quand les sous-problèmes <em>se recoupent</em> : la mémorisation devient décisive. Un <strong>algorithme glouton</strong> fait à chaque étape le choix qui semble localement le meilleur, sans revenir en arrière : c'est rapide mais ne donne pas toujours l'optimum (ex. rendu de monnaie avec certains systèmes de pièces), alors que la PD explore toutes les combinaisons utiles et garantit l'optimum."
+    }
+  ],
+  "formulaireTitre": "Repères et formules clés",
+  "formulaire": [
+    ["Fibonacci (relation)", "$F(0)=0,\\\\ F(1)=1,\\\\ F(n)=F(n-1)+F(n-2)$"],
+    ["Fibonacci naïf (temps)", "$O(2^n)$"],
+    ["Fibonacci mémoïsé / itératif (temps)", "$O(n)$"],
+    ["Mémoïsation = ", "récursif (top-down) + cache (dictionnaire)"],
+    ["Ascendant = ", "itératif (bottom-up) + tableau"],
+    ["Rendu de monnaie (récurrence)", "$\\\\text{nb}(m)=1+\\\\min_{p\\\\le m}\\\\text{nb}(m-p)$, avec $\\\\text{nb}(0)=0$"],
+    ["Sac à dos (récurrence)", "$K(i,c)=\\\\max\\\\big(K(i-1,c),\\\\ v_i+K(i-1,c-w_i)\\\\big)$"],
+    ["Condition d'emploi de la PD", "sous-problèmes qui se chevauchent + sous-structure optimale"],
+    ["Sac à dos par PD (temps)", "$O(n\\\\times C)$ pour $n$ objets et capacité $C$"]
+  ],
+  "methodes": [
+    {
+      "t": "Transformer un récursif naïf en mémoïsé",
+      "etapes": [
+        "Écrire la version récursive naturelle avec son ou ses cas de base.",
+        "Créer un cache (dictionnaire) accessible par la fonction.",
+        "En début d'appel, tester si l'argument est déjà une clé du cache ; si oui, renvoyer la valeur stockée.",
+        "Sinon, calculer le résultat, l'enregistrer dans le cache, puis le renvoyer.",
+        "Vérifier que chaque sous-problème n'est calculé qu'une seule fois (gain de complexité)."
+      ]
+    },
+    {
+      "t": "Concevoir une solution ascendante (bottom-up)",
+      "etapes": [
+        "Identifier les plus petits sous-problèmes (cas de base) et les placer dans un tableau.",
+        "Trouver la relation de récurrence reliant un sous-problème aux plus petits.",
+        "Remplir le tableau dans l'ordre croissant des tailles, des petits vers le grand.",
+        "Lire la solution finale dans la dernière case (ou la case visée) du tableau.",
+        "Optionnel : si seules les dernières valeurs servent, ne garder que celles-ci pour réduire l'espace."
+      ]
+    },
+    {
+      "t": "Reconnaître qu'un problème relève de la PD",
+      "etapes": [
+        "Le problème se décompose-t-il en sous-problèmes plus petits du même type ?",
+        "Les mêmes sous-problèmes reviennent-ils plusieurs fois (chevauchement) ?",
+        "La solution optimale se construit-elle à partir de solutions optimales des sous-problèmes (sous-structure optimale) ?",
+        "Si oui aux trois : appliquer la PD (mémoïsation ou ascendant) plutôt qu'un calcul redondant."
+      ]
+    }
+  ],
+  "annales": [
+    { "y": 2025, "s": "Suite récurrente et fonction mémoïsée : comparer les complexités d'une version naïve et d'une version avec cache", "loc": "Métropole" },
+    { "y": 2024, "s": "Rendu de monnaie : nombre minimal de pièces, comparaison glouton / programmation dynamique", "loc": "Métropole" },
+    { "y": 2023, "s": "Programmation dynamique sur un tableau (parcours optimal / suite), justification du gain de temps", "loc": "Centres étrangers" }
+  ],
+  "piege": "Le piège classique est de confondre programmation dynamique et diviser pour régner : en diviser pour régner les sous-problèmes sont indépendants et ne se recoupent pas, donc mémoriser ne sert à rien ; en PD ils se chevauchent, et c'est justement la mémorisation qui apporte le gain. Autre erreur fréquente : écrire un récursif mais oublier le cache, ce qui fait retomber sur la complexité exponentielle. Enfin, ne pas confondre la PD (qui explore et garantit l'optimum) avec un algorithme glouton (choix local immédiat, qui n'est pas toujours optimal).",
+  "qcm": [
+    {
+      "q": "Quelle propriété caractérise les problèmes adaptés à la programmation dynamique ?",
+      "opts": ["Les sous-problèmes sont totalement indépendants", "Les sous-problèmes se chevauchent et reviennent plusieurs fois", "Le problème n'a pas de cas de base", "Le problème ne peut pas être résolu récursivement"],
+      "ok": 1,
+      "why": "La PD est utile précisément quand les mêmes sous-problèmes se recoupent : on les calcule une fois et on mémorise le résultat."
+    },
+    {
+      "q": "Quelle est la complexité en temps du calcul naïf récursif de Fibonacci ?",
+      "opts": ["$O(n)$", "$O(n^2)$", "$O(2^n)$", "$O(\\\\log n)$"],
+      "ok": 2,
+      "why": "Sans mémorisation, chaque appel en déclenche deux et les mêmes valeurs sont recalculées : la complexité est exponentielle, $O(2^n)$."
+    },
+    {
+      "q": "Après mémoïsation, quelle devient la complexité en temps de Fibonacci ?",
+      "opts": ["$O(n)$", "$O(2^n)$", "$O(n!)$", "$O(n^3)$"],
+      "ok": 0,
+      "why": "Chaque valeur $F(k)$ n'est calculée qu'une seule fois grâce au cache : on passe à $O(n)$."
+    },
+    {
+      "q": "Quel terme désigne l'approche descendante de la programmation dynamique ?",
+      "opts": ["Bottom-up", "Mémoïsation (top-down)", "Diviser pour régner", "Force brute"],
+      "ok": 1,
+      "why": "La mémoïsation est l'approche top-down : on garde la récursion naturelle et on ajoute un cache."
+    },
+    {
+      "q": "Quelle structure de données utilise typiquement l'approche ascendante (bottom-up) ?",
+      "opts": ["Une pile d'appels récursifs", "Un tableau rempli des petits sous-problèmes vers le grand", "Une liste chaînée triée", "Aucune structure"],
+      "ok": 1,
+      "why": "Le bottom-up remplit un tableau en partant des plus petits sous-problèmes et en remontant, sans récursion."
+    },
+    {
+      "q": "Qu'est-ce qui distingue la programmation dynamique de « diviser pour régner » ?",
+      "opts": ["La PD ne fonctionne que sur des tableaux", "En PD les sous-problèmes se chevauchent, pas en diviser pour régner", "Diviser pour régner est toujours plus lent", "La PD n'utilise jamais de récursion"],
+      "ok": 1,
+      "why": "En diviser pour régner les sous-problèmes sont indépendants ; en PD ils se recoupent, d'où l'intérêt de mémoriser."
+    },
+    {
+      "q": "Dans une fonction mémoïsée, que fait-on avant de calculer un sous-problème ?",
+      "opts": ["On le recalcule systématiquement", "On vérifie s'il est déjà dans le cache", "On vide le cache", "On affiche le résultat"],
+      "ok": 1,
+      "why": "On teste d'abord la présence dans le cache : si le résultat existe, on le renvoie sans le recalculer."
+    },
+    {
+      "q": "Quel est un avantage de l'approche ascendante (itérative) sur la mémoïsation récursive ?",
+      "opts": ["Elle est toujours plus simple à écrire", "Elle évite le risque de dépassement de la pile d'appels", "Elle donne un résultat différent", "Elle ne nécessite pas de cas de base"],
+      "ok": 1,
+      "why": "Sans récursion, le bottom-up n'empile pas d'appels et évite le dépassement de pile pour de grandes valeurs."
+    },
+    {
+      "q": "Quelle erreur fait retomber un algorithme de PD sur une complexité exponentielle ?",
+      "opts": ["Utiliser un tableau trop grand", "Oublier de mémoriser les résultats des sous-problèmes", "Trier les données d'abord", "Ajouter un cas de base"],
+      "ok": 1,
+      "why": "Sans mémorisation, les sous-problèmes sont recalculés : on retrouve le coût exponentiel du naïf."
+    },
+    {
+      "q": "Le problème du rendu de monnaie (nombre minimal de pièces) cherche à :",
+      "opts": ["Trier les pièces par valeur", "Minimiser le nombre de pièces pour atteindre un montant", "Compter le nombre total de pièces disponibles", "Mélanger les pièces aléatoirement"],
+      "ok": 1,
+      "why": "Il s'agit de rendre un montant donné avec le moins de pièces possible, ce que la PD résout en explorant les choix."
+    },
+    {
+      "q": "Pourquoi un algorithme glouton peut-il échouer sur le rendu de monnaie ?",
+      "opts": ["Il est trop lent", "Choisir toujours la plus grosse pièce ne donne pas toujours le minimum", "Il ne termine jamais", "Il utilise trop de mémoire"],
+      "ok": 1,
+      "why": "Avec certains systèmes de pièces, le choix glouton de la plus grosse pièce ne mène pas à la solution optimale ; la PD, elle, garantit l'optimum."
+    },
+    {
+      "q": "Dans le problème du sac à dos résolu par PD, la complexité est de l'ordre de :",
+      "opts": ["$O(n\\\\times C)$ pour $n$ objets et capacité $C$", "$O(2^n)$", "$O(\\\\log n)$", "$O(n!)$"],
+      "ok": 0,
+      "why": "La table de PD a une case par couple (objet, capacité), d'où une complexité $O(n\\\\times C)$."
+    }
+  ],
+  "flash": [
+    { "front": "Principe de la programmation dynamique ?", "back": "Résoudre des sous-problèmes qui se chevauchent en mémorisant leurs résultats pour ne pas les recalculer." },
+    { "front": "Mémoïsation (top-down) ?", "back": "Garder la récursion naturelle + un cache (dictionnaire) : on calcule un sous-problème une seule fois." },
+    { "front": "Approche ascendante (bottom-up) ?", "back": "Approche itérative qui remplit un tableau des petits sous-problèmes vers le grand, sans récursion." },
+    { "front": "Complexité de Fibonacci naïf ?", "back": "$O(2^n)$ (exponentielle)." },
+    { "front": "Complexité de Fibonacci mémoïsé ?", "back": "$O(n)$ (linéaire)." },
+    { "front": "Différence PD / diviser pour régner ?", "back": "En PD les sous-problèmes se chevauchent (mémoriser est utile) ; en diviser pour régner ils sont indépendants." },
+    { "front": "Différence PD / glouton ?", "back": "Le glouton fait un choix local immédiat, pas toujours optimal ; la PD explore et garantit l'optimum." },
+    { "front": "Que stocke-t-on dans le cache d'une mémoïsation ?", "back": "Le résultat de chaque sous-problème déjà calculé, indexé par ses arguments." },
+    { "front": "Conséquence d'oublier la mémorisation ?", "back": "On recalcule les sous-problèmes et on retombe sur une complexité exponentielle." },
+    { "front": "Deux conditions pour appliquer la PD ?", "back": "Sous-problèmes qui se chevauchent + sous-structure optimale." },
+    { "front": "Récurrence du sac à dos ?", "back": "$K(i,c)=\\\\max(K(i-1,c),\\\\ v_i+K(i-1,c-w_i))$." },
+    { "front": "Avantage du bottom-up sur le récursif ?", "back": "Pas de récursion donc pas de dépassement de la pile d'appels ; souvent moins d'espace." }
+  ],
+  "vraifaux": [
+    { "q": "La programmation dynamique mémorise les résultats des sous-problèmes pour éviter de les recalculer.", "v": true, "why": "C'est exactement son principe : un sous-problème n'est calculé qu'une fois puis réutilisé." },
+    { "q": "En diviser pour régner, les sous-problèmes se chevauchent autant qu'en programmation dynamique.", "v": false, "why": "En diviser pour régner les sous-problèmes sont indépendants ; le chevauchement est propre à la PD." },
+    { "q": "La mémoïsation est une approche descendante (top-down).", "v": true, "why": "On part du problème global et on descend récursivement vers les petits, en mémorisant au passage." },
+    { "q": "L'approche ascendante (bottom-up) utilise généralement la récursion.", "v": false, "why": "Le bottom-up est itératif : il remplit un tableau, sans appels récursifs." },
+    { "q": "Fibonacci calculé naïvement par récursion a une complexité linéaire.", "v": false, "why": "Sa complexité est exponentielle, $O(2^n)$, à cause des recalculs ; elle devient linéaire seulement avec mémorisation." },
+    { "q": "Oublier de mémoriser dans un algorithme de PD peut faire retomber sur une complexité exponentielle.", "v": true, "why": "Sans cache, les sous-problèmes sont recalculés, ce qui ramène au coût du naïf." },
+    { "q": "Un algorithme glouton donne toujours la solution optimale du rendu de monnaie.", "v": false, "why": "Selon le système de pièces, le choix glouton peut échouer ; seule la PD garantit l'optimum." },
+    { "q": "La programmation dynamique peut s'implémenter aussi bien en top-down qu'en bottom-up.", "v": true, "why": "Mémoïsation (top-down) et tableau itératif (bottom-up) sont les deux mises en œuvre classiques." },
+    { "q": "Le cache d'une mémoïsation est souvent un dictionnaire indexé par les arguments du sous-problème.", "v": true, "why": "Le dictionnaire associe chaque argument déjà rencontré à son résultat, pour une recherche immédiate." },
+    { "q": "La programmation dynamique s'applique même si les sous-problèmes ne se recoupent jamais.", "v": false, "why": "Sans chevauchement, mémoriser n'apporte rien : c'est un cas pour diviser pour régner, pas pour la PD." }
+  ],
+  "qmethode": [
+    {
+      "q": "On doit calculer $F(50)$ pour la suite de Fibonacci de façon efficace. Quelle méthode choisir ?",
+      "opts": ["Mémoïsation ou approche ascendante (PD)", "Récursion naïve sans cache", "Tri des valeurs", "Recherche dichotomique"],
+      "ok": 0,
+      "why": "Les sous-problèmes se chevauchent : la PD (cache ou tableau) ramène le coût à $O(n)$, contre $O(2^n)$ pour le naïf."
+    },
+    {
+      "q": "On veut le nombre minimal de pièces pour rendre un montant, en garantissant l'optimum. Quelle approche ?",
+      "opts": ["Algorithme glouton (toujours la plus grosse pièce)", "Programmation dynamique", "Tri des pièces uniquement", "Parcours en largeur d'un arbre binaire de recherche"],
+      "ok": 1,
+      "why": "Le glouton n'est pas toujours optimal selon le système de pièces ; la PD explore les combinaisons et garantit le minimum."
+    },
+    {
+      "q": "Un algorithme de tri fusion découpe le tableau en deux moitiés indépendantes. Cela relève de :",
+      "opts": ["Programmation dynamique", "Diviser pour régner", "Algorithme glouton", "Mémoïsation"],
+      "ok": 1,
+      "why": "Les sous-problèmes sont indépendants et ne se chevauchent pas : c'est du diviser pour régner, pas de la PD."
+    },
+    {
+      "q": "Vous avez écrit une fonction récursive correcte mais beaucoup trop lente car elle recalcule les mêmes valeurs. Que faire en priorité ?",
+      "opts": ["Ajouter un cache (mémoïsation)", "Supprimer le cas de base", "Trier les arguments", "Augmenter la profondeur de récursion"],
+      "ok": 0,
+      "why": "Ajouter un cache évite les recalculs et fait chuter la complexité : c'est la mémoïsation."
+    },
+    {
+      "q": "Vous voulez éviter tout risque de dépassement de la pile d'appels pour de très grandes entrées. Quelle mise en œuvre de PD privilégier ?",
+      "opts": ["Approche ascendante itérative (bottom-up)", "Mémoïsation récursive profonde", "Récursion naïve", "Diviser pour régner récursif"],
+      "ok": 0,
+      "why": "Le bottom-up est itératif : il n'empile pas d'appels et évite le dépassement de pile."
+    },
+    {
+      "q": "Sac à dos : maximiser la valeur emportée sans dépasser la capacité, avec optimum garanti. Quelle approche ?",
+      "opts": ["Algorithme glouton sur le rapport valeur/poids", "Programmation dynamique (table objets × capacité)", "Tri fusion", "Recherche dichotomique"],
+      "ok": 1,
+      "why": "Le sac à dos a une sous-structure optimale et des sous-problèmes qui se chevauchent : la PD en $O(n\\\\times C)$ garantit l'optimum, contrairement au glouton."
+    },
+    {
+      "q": "Pour décider si la PD est pertinente, quelle question est la plus discriminante ?",
+      "opts": ["Les sous-problèmes se chevauchent-ils ?", "Le tableau est-il trié ?", "Y a-t-il plus de 10 éléments ?", "Le langage est-il Python ?"],
+      "ok": 0,
+      "why": "Le chevauchement des sous-problèmes (avec sous-structure optimale) est la condition décisive pour employer la PD."
+    }
+  ]
+}
